@@ -1,0 +1,27 @@
+services:
+  alxa:
+    # 官方镜像（Docker Hub），更新：docker compose pull && docker compose up -d
+    image: iluxb/alxa-server:latest
+    container_name: alxa
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      # 环境变量只保留启动必需的，其余配置项都在管理页（/admin）里改
+      TZ: Asia/Shanghai
+      # 管理页密钥；留空则首次启动自动生成并打印在日志里（存在 /data/admin.key）
+      # ADMIN_KEY: 改成你自己的密钥
+      # GitHub token 也可以在管理页里填，这里设了只作为初始值（public_repo 权限即可）
+      # GH_TOKEN: ghp_xxxxxxxxxxxx
+    volumes:
+      # 配置与缓存都落在这里，删容器不丢
+      - alxa-data:/data
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8080/admin').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      start_period: 10s
+      retries: 3
+
+volumes:
+  alxa-data:
