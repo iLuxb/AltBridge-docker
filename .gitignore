@@ -1,0 +1,9 @@
+node_modules/
+data/
+*.log
+*.tar
+
+# 构建产物（需要时用 build-node.sh 重新生成）
+altbridge.mjs
+__pycache__/
+*.pyc

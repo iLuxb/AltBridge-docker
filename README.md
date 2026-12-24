@@ -1,5 +1,7 @@
 # Alxa-docker
 
+[![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)](https://github.com/iLuxb/Alxa-docker/blob/main/LICENSE)
+
 **常开自动管理你的应用订阅源。**
 
 Alxa-docker 是 Alxa 的 Docker 服务端：部署在一台常开的机器
@@ -103,12 +105,25 @@ docker compose up -d
 | `DATA_DIR` | 数据目录，默认 `/data` |
 | `GH_TOKEN` | GitHub Token 初始值（也可在管理页里填，只存服务端不回显） |
 
-## 本仓库
+## 仓库结构
 
-本仓库为分发仓库：部署说明与 compose 文件。镜像在 Docker Hub 公开拉取：`iluxb/alxa-server`。
+```
+server/              服务端源码（Node，单文件打包）
+docker/              Dockerfile / compose / Docker Hub 描述
+.github/workflows/   Docker 镜像构建推送（手动触发）
+docs/                开发笔记
+```
+
+镜像由 GitHub Actions 手动触发构建：先本地构建并冒烟测试，通过后推
+`iluxb/alxa-server:<version>` / `:latest` 到 Docker Hub，
+并同步 Docker Hub 描述。
 
 ## 相关项目
 
 - [Alxa](https://github.com/iLuxb/Alxa) — iOS 客户端：
   手机上造源 + 应用源商店，不需要部署服务。
 - [Alxa 官网](https://alxa-store.pages.dev) — 下载与订阅入口。
+
+## 许可证
+
+本项目以 [GNU Affero General Public License v3.0](LICENSE) 开源。

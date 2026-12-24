@@ -1,0 +1,11 @@
+{
+  "name": "alxa",
+  "version": "1.0.12",
+  "description": "把 GitHub Release 转成 AltStore / SideStore 应用源",
+  "type": "module",
+  "license": "MIT",
+  "private": true,
+  "dependencies": {
+    "bplist-parser": "^0.9.0"
+  }
+}

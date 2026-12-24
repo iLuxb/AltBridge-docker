@@ -1,0 +1,2313 @@
+<!doctype html><html data-admin-version="__ADMIN_VERSION__"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="cache-control" content="no-store">
+<meta http-equiv="pragma" content="no-cache">
+<meta name="theme-color" content="#2563eb">
+<title>源管理 · Alxa</title>
+<style>
+/* ============================================================
+   Alxa 管理页 — 内联设计系统（无外部依赖，离线可用）
+   ============================================================ */
+:root{
+  color-scheme:light dark;
+  --bg:#f6f7fb;
+  --bg-grad:radial-gradient(1200px 480px at 50% -120px,#e8efff 0%,transparent 70%);
+  --card:#ffffff;
+  --card-2:#f9fafc;
+  --fg:#141a23;
+  --fg-2:#3c4654;
+  --muted:#7a8494;
+  --line:#e4e8ef;
+  --line-2:#eef1f6;
+  --accent:#2563eb;
+  --accent-2:#1d4ed8;
+  --accent-soft:#eff4ff;
+  --ok:#16a34a;
+  --warn:#d97706;
+  --err:#dc2626;
+  --shadow:0 1px 2px rgba(16,24,40,.04),0 1px 3px rgba(16,24,40,.06);
+  --shadow-lg:0 8px 30px rgba(16,24,40,.12);
+  --r:14px;
+  --r-sm:10px;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#0d1117;
+    --bg-grad:radial-gradient(1200px 480px at 50% -120px,#16233d 0%,transparent 70%);
+    --card:#161b22;
+    --card-2:#1b212a;
+    --fg:#e9eef6;
+    --fg-2:#b8c2cf;
+    --muted:#8b96a6;
+    --line:#2a313c;
+    --line-2:#232a34;
+    --accent:#5b8def;
+    --accent-2:#76a3f5;
+    --accent-soft:#1b2942;
+    --shadow:0 1px 2px rgba(0,0,0,.35);
+    --shadow-lg:0 8px 30px rgba(0,0,0,.45);
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  font:15px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  margin:0;color:var(--fg);background:var(--bg);background-image:var(--bg-grad);background-attachment:fixed;
+  -webkit-font-smoothing:antialiased;
+  padding:0 0 80px;
+}
+a{color:var(--accent)}
+.wrap{max-width:680px;margin:0 auto;padding:0 16px}
+
+/* ---- 顶栏 ---- */
+header.top{
+  position:sticky;top:0;z-index:30;
+  backdrop-filter:saturate(160%) blur(12px);-webkit-backdrop-filter:saturate(160%) blur(12px);
+  background:color-mix(in srgb,var(--bg) 78%,transparent);
+  border-bottom:1px solid var(--line-2);
+}
+@media (prefers-color-scheme:dark){header.top{background:rgba(13,17,23,.78)}}
+@media (prefers-color-scheme:light){header.top{background:rgba(246,247,251,.8)}}
+header.top .wrap{display:flex;align-items:center;gap:10px;min-height:56px}
+.logo{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;color:#fff;flex:0 0 auto;
+  background:linear-gradient(135deg,var(--accent),#7c3aed);box-shadow:0 4px 12px rgba(37,99,235,.35)}
+.logo svg{width:17px;height:17px;display:block}
+header.top .title{font-weight:650;font-size:16px;letter-spacing:.2px}
+header.top .spacer{flex:1}
+header.top .btn-sm{padding:6px 12px;font-size:13px}
+
+/* ---- 标题区 ---- */
+.hero{padding:26px 0 8px}
+.hero h1{font-size:24px;margin:0 0 4px;letter-spacing:-.2px;font-weight:700}
+.hero p{margin:0;color:var(--muted);font-size:14px}
+
+/* ---- 卡片 ---- */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;margin-bottom:14px;box-shadow:var(--shadow)}
+.card.flush{padding:0;overflow:hidden}
+.card-head{display:flex;align-items:center;gap:8px;padding:14px 18px;border-bottom:1px solid var(--line-2)}
+.card-head h2{font-size:14px;margin:0;font-weight:600;letter-spacing:.1px;color:var(--fg-2);text-transform:none}
+.card-head .ico{width:16px;height:16px;color:var(--muted);flex:0 0 auto}
+.card-head .grow{flex:1}
+.card-body{padding:16px 18px}
+.card-body + .card-body{border-top:1px solid var(--line-2)}
+.sub-card{background:var(--card-2);border:1px solid var(--line-2);border-radius:12px;padding:14px;margin-top:14px}
+.sub-card:first-child{margin-top:0}
+
+/* ---- 表单 ---- */
+label.block{display:block;font-size:13px;font-weight:600;color:var(--fg-2);margin:0 0 8px;letter-spacing:.1px}
+label.lbl{display:block;font-size:12.5px;color:var(--muted);margin:0 0 6px}
+input,textarea{font:inherit;font-size:16px;padding:11px 13px;width:100%;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--card);color:var(--fg);transition:border-color .15s,box-shadow .15s}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:.75}
+input:focus,textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent)}
+textarea{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13.5px;line-height:1.55;resize:vertical;min-height:120px}
+input[type=checkbox]{width:18px;height:18px;min-height:0;padding:0;margin:0;flex:0 0 auto;accent-color:var(--accent);border-radius:5px;cursor:pointer}
+input[type=number]{padding:10px 12px}
+
+/* 开关式 checkbox（用于布尔项） */
+.switch{display:flex;align-items:flex-start;gap:11px;padding:10px 0;cursor:pointer;user-select:none}
+.switch input{appearance:none;-webkit-appearance:none;width:40px;height:24px;border-radius:999px;background:var(--line);position:relative;flex:0 0 auto;cursor:pointer;transition:background .18s;margin:1px 0 0;border:0}
+.switch input::after{content:'';position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .18s}
+.switch input:checked{background:var(--accent)}
+.switch input:checked::after{transform:translateX(16px)}
+.switch input:disabled{opacity:.4;cursor:default}
+.switch .sw-text{flex:1;min-width:0}
+.switch .sw-title{display:block;font-size:14px;font-weight:500;color:var(--fg);line-height:1.5}
+.switch .sw-desc{display:block;font-size:12.5px;color:var(--muted);margin-top:2px;line-height:1.6}
+
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row.nowrap{flex-wrap:nowrap}
+.grow{flex:1;min-width:0}
+
+/* ---- 按钮 ---- */
+button{font:inherit;font-size:14px;font-weight:500;padding:9px 15px;border:1px solid transparent;border-radius:var(--r-sm);background:var(--accent);color:#fff;cursor:pointer;white-space:nowrap;transition:background .15s,box-shadow .15s,border-color .15s,opacity .15s;line-height:1.35}
+button:hover:not(:disabled){background:var(--accent-2)}
+button:active:not(:disabled){transform:translateY(.5px)}
+button:disabled{opacity:.45;cursor:default}
+button.ghost{background:var(--card);border-color:var(--line);color:var(--fg-2)}
+button.ghost:hover:not(:disabled){background:var(--card-2);border-color:var(--line);color:var(--fg)}
+button.soft{background:var(--accent-soft);color:var(--accent);border-color:transparent}
+button.soft:hover:not(:disabled){background:color-mix(in srgb,var(--accent-soft) 70%,var(--accent) 8%)}
+button.danger{background:transparent;color:var(--err);border-color:color-mix(in srgb,var(--err) 35%,transparent);padding:6px 11px;font-size:12.5px}
+button.danger:hover:not(:disabled){background:color-mix(in srgb,var(--err) 9%,transparent)}
+button.xs{padding:5px 10px;font-size:12.5px;border-radius:8px}
+button.arrow{padding:6px 9px;font-size:13px;line-height:1;border-radius:8px}
+button.arrow:disabled{opacity:.25}
+button.icon{display:inline-flex;align-items:center;gap:6px}
+button.icon svg{width:15px;height:15px}
+
+/* ---- 状态条 ---- */
+.banner{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:14px;font-size:13px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--card)}
+.banner.ok{border-color:color-mix(in srgb,var(--ok) 28%,var(--line));background:color-mix(in srgb,var(--ok) 7%,var(--card))}
+.banner.warn{border-color:color-mix(in srgb,var(--warn) 35%,var(--line));background:color-mix(in srgb,var(--warn) 8%,var(--card))}
+.banner .dot{width:8px;height:8px;border-radius:50%;background:var(--ok);flex:0 0 auto;box-shadow:0 0 0 3px color-mix(in srgb,var(--ok) 20%,transparent)}
+.banner.warn .dot{background:var(--warn);box-shadow:0 0 0 3px color-mix(in srgb,var(--warn) 20%,transparent)}
+.banner b{font-weight:600}
+.banner .sep{color:var(--line);}
+
+/* 状态条里的指标 chips */
+.metrics{display:flex;gap:6px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:4px;font-size:12px;padding:3px 9px;border-radius:999px;background:var(--card-2);border:1px solid var(--line-2);color:var(--fg-2);white-space:nowrap}
+.chip b{font-weight:600;color:var(--fg)}
+.chip.good{border-color:color-mix(in srgb,var(--ok) 25%,var(--line-2));color:var(--ok)}
+.chip.warn{border-color:color-mix(in srgb,var(--warn) 30%,var(--line-2));color:var(--warn)}
+
+/* ---- 分组折叠 ---- */
+details.group{background:var(--card);border:1px solid var(--line);border-radius:var(--r);margin-bottom:14px;box-shadow:var(--shadow);overflow:hidden}
+details.group>summary{list-style:none;cursor:pointer;padding:15px 18px;font-size:14.5px;font-weight:600;display:flex;align-items:center;gap:9px;user-select:none}
+details.group>summary::-webkit-details-marker{display:none}
+details.group>summary .chev{width:14px;height:14px;color:var(--muted);transition:transform .18s;flex:0 0 auto}
+details.group[open]>summary .chev{transform:rotate(90deg)}
+details.group>summary .cnt{margin-left:auto;font-size:12px;font-weight:400;color:var(--muted)}
+details.group>summary .ico{width:17px;height:17px;color:var(--muted);flex:0 0 auto}
+details.group>summary:hover{background:color-mix(in srgb,var(--fg) 3%,transparent)}
+details.group .body{padding:0 18px 4px;border-top:1px solid var(--line-2)}
+details.group .body>.card{border:0;background:transparent;padding:14px 0;margin:0;box-shadow:none;border-radius:0}
+details.group .body>.card+ .card{border-top:1px solid var(--line-2)}
+details.group .body>.card:last-child{padding-bottom:16px}
+
+/* ---- 列表项 ---- */
+.item{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line-2);font-size:14px}
+.item:last-child{border-bottom:0}
+.item .name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
+.item .ops{display:flex;gap:5px;flex-shrink:0}
+.item .ops button{min-width:0;text-align:center}
+.empty{color:var(--muted);font-size:13.5px;padding:18px 0;text-align:center}
+
+/* ---- 文案 ---- */
+.msg{font-size:13px;margin-top:10px;line-height:1.6}
+.msg:empty{margin-top:0}
+.msg.err{color:var(--err)}
+.msg.ok{color:var(--ok)}
+.hint{font-size:12.5px;color:var(--muted);margin-top:10px;line-height:1.65}
+.token-guide{margin-top:10px;font-size:12.5px;color:var(--muted);line-height:1.65}
+.token-guide>summary{cursor:pointer;color:var(--accent,#1f6feb);font-weight:600}
+.token-guide ol{margin:6px 0 0;padding-left:20px}
+.token-guide a{color:var(--accent,#1f6feb)}
+.hint code,code{background:var(--line-2);border:1px solid var(--line);border-radius:6px;padding:1px 5px;font-size:12px;word-break:break-word;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--fg-2)}
+.hide{display:none !important}
+
+/* ---- 导航 tabs ---- */
+nav.tabs{display:flex;gap:6px;margin:0 0 14px;padding:4px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);overflow-x:auto}
+nav.tabs a{flex:1;text-align:center;font-size:13px;font-weight:500;padding:8px 10px;border-radius:9px;color:var(--fg-2);text-decoration:none;white-space:nowrap;transition:background .15s,color .15s}
+nav.tabs a:hover{background:var(--card-2);color:var(--fg)}
+nav.tabs a.on{background:var(--accent-soft);color:var(--accent)}
+
+/* ---- toast ---- */
+#toasts{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);display:flex;flex-direction:column;gap:8px;z-index:80;pointer-events:none;width:calc(100% - 36px);max-width:420px}
+.toast{background:#1e293b;color:#fff;font-size:13.5px;padding:11px 15px;border-radius:12px;box-shadow:var(--shadow-lg);display:flex;align-items:center;gap:8px;animation:tin .2s cubic-bezier(.2,.9,.3,1.2)}
+@media (prefers-color-scheme:dark){.toast{background:#2c3646}}
+.toast.ok{border-left:3px solid #22c55e}
+.toast.err{border-left:3px solid #ef4444}
+.toast.info{border-left:3px solid #3b82f6}
+@keyframes tin{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+
+/* ---- 模态框 ---- */
+#modalMask{position:fixed;inset:0;background:rgba(15,23,42,.5);backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center;z-index:70;padding:22px}
+#modalMask.show{display:flex;animation:fadein .15s}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+#modalBox{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;max-width:360px;width:100%;box-shadow:var(--shadow-lg);animation:pop .18s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes pop{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+#modalText{font-size:14.5px;line-height:1.65;margin:0 0 18px;color:var(--fg);white-space:pre-line}
+#modalBox .row{justify-content:flex-end}
+
+/* ---- 按钮转圈 ---- */
+button .spin{display:inline-block;width:12px;height:12px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:sp .7s linear infinite;vertical-align:-2px;margin-right:6px}
+@keyframes sp{to{transform:rotate(360deg)}}
+body.saving button:not(.allow-while-saving){opacity:.5;pointer-events:none}
+
+/* ---- 顶部更新提示 ---- */
+#stale{display:none;cursor:pointer}
+#stale.show{display:flex}
+
+/* ---- 登录页 ---- */
+.login-wrap{min-height:calc(100vh - 56px);display:flex;align-items:center;justify-content:center;padding:20px 0}
+#login{max-width:400px;width:100%;box-shadow:var(--shadow-lg);padding:26px 24px}
+#login h1{font-size:20px;margin:0 0 4px}
+#login .lede{color:var(--muted);font-size:13.5px;margin:0 0 18px}
+#login button{width:100%;padding:11px}
+
+/* 源地址框 */
+#srcUrl{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;word-break:break-all;background:var(--card-2);border:1px solid var(--line-2);border-radius:10px;padding:12px 14px;color:var(--fg-2)}
+
+/* 镜像列表（弹层） */
+.mir-row{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line-2)}
+.mir-row:last-child{border-bottom:0}
+.mir-row.cur .mir-name{color:var(--accent)}
+.mir-main{flex:1;min-width:0}
+.mir-name{font-size:13.5px;font-weight:600;word-break:break-all}
+.mir-sub{font-size:11.5px;color:var(--muted);margin-top:2px;line-height:1.5}
+.mir-right{flex:0 0 auto;font-size:12px;color:var(--accent)}
+/* 备份列表（可展开历史版本） */
+.bk-item{padding:0;border-bottom:1px solid var(--line-2)}
+.bk-item:last-child{border-bottom:0}
+.bk-head{display:flex;align-items:center;gap:8px;padding:13px 0;cursor:pointer;user-select:none}
+.bk-head .caret{width:14px;height:14px;color:var(--muted);flex:0 0 auto;transition:transform .15s}
+.bk-item.open .caret{transform:rotate(90deg)}
+.bk-head .bk-title{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.bk-head .bk-title .nm{font-size:15px;font-weight:650;color:var(--fg);line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bk-head .bk-title .bid{color:var(--muted);font-size:11.5px;font-weight:400;font-family:ui-monospace,Menlo,monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bk-meta{font-size:12px;color:var(--muted);white-space:nowrap;flex:0 0 auto}
+.bk-versions{margin:0 0 12px 22px;padding-left:12px;border-left:2px solid var(--line)}
+.bk-ver{display:flex;align-items:center;gap:8px;padding:8px 0}
+.bk-ver + .bk-ver{border-top:1px dashed var(--line-2)}
+.bk-ver-info{flex:1;min-width:0}
+.bk-ver-name{font-size:13px;font-weight:500;color:var(--fg-2);display:flex;align-items:center;gap:6px;flex-wrap:wrap;line-height:1.4}
+.bk-ver-name .bld{color:var(--muted);font-weight:400;font-size:12px}
+.bk-ver-name .chip{font-size:10.5px;padding:0 6px;line-height:1.6}
+.bk-ver-ops{display:flex;gap:5px;flex:0 0 auto}
+.bk-ver-ops button{padding:5px 9px;font-size:12px}
+.bk-files{font-size:11.5px;color:var(--muted);margin-top:2px;line-height:1.6;word-break:break-all}
+.bk-files .sz{opacity:.7}
+
+@media (max-width:420px){
+  .hero h1{font-size:21px}
+  .card{padding:15px}
+  .card-head,.card-body,details.group .body{padding-left:14px;padding-right:14px}
+  details.group>summary{padding:14px}
+}
+
+/* ============================================================
+   分段导航（固定在顶栏内，不随页面滚动）
+   ============================================================ */
+header.top .wrap{flex-wrap:wrap;row-gap:0}
+nav.seg{display:flex;gap:4px;padding:4px 0 8px;width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+nav.seg::-webkit-scrollbar{display:none}
+nav.seg button{flex:1;min-width:0;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 6px;font-size:13px;font-weight:500;border-radius:10px;background:transparent;border:0;color:var(--muted);transition:background .15s,color .15s;white-space:nowrap}
+nav.seg button svg{width:15px;height:15px;flex:0 0 auto}
+nav.seg button:hover{color:var(--fg);background:color-mix(in srgb,var(--fg) 5%,transparent)}
+nav.seg button.on{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.pane{display:block}
+.pane[hidden]{display:none !important}
+
+/* 卡片头的操作按钮行 */
+.card-head .ops{display:flex;gap:6px;flex:0 0 auto}
+.section-title{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--fg-2);margin:22px 0 8px;letter-spacing:.1px}
+.section-title .cnt{font-weight:400;color:var(--muted);font-size:12px}
+.section-title .grow{flex:1}
+.section-title svg{width:15px;height:15px;color:var(--muted)}
+
+/* 空状态 */
+.empty-state{text-align:center;padding:28px 16px;color:var(--muted)}
+.empty-state .icon{width:34px;height:34px;margin:0 auto 10px;display:block;opacity:.45}
+.empty-state p{margin:0 0 12px;font-size:13.5px}
+
+/* 列表卡（仓库 / 外部源） */
+.list-card{padding:4px 18px}
+@media (max-width:420px){.list-card{padding:4px 14px}}
+.list-card .item{padding:12px 0}
+.list-card .empty{padding:18px 0}
+.item .name small{display:block;font-size:11.5px;color:var(--muted);font-weight:400;overflow:hidden;text-overflow:ellipsis}
+.item .name{line-height:1.35}
+.item .name small{margin-top:2px}
+
+/* 底部弹窗（sheet） */
+#sheetMask{position:fixed;inset:0;background:rgba(15,23,42,.5);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);z-index:75;display:none;align-items:flex-end;justify-content:center;padding:0}
+#sheetMask.show{display:flex;animation:fadein .15s}
+#sheet{background:var(--card);border:1px solid var(--line);border-radius:18px 18px 0 0;width:100%;max-width:560px;max-height:88vh;overflow:auto;box-shadow:var(--shadow-lg);padding:18px 18px calc(18px + env(safe-area-inset-bottom));animation:up .22s cubic-bezier(.2,.9,.3,1.1)}
+@keyframes up{from{transform:translateY(24px);opacity:.6}to{transform:none;opacity:1}}
+@media (min-width:640px){
+  #sheetMask{align-items:center;padding:22px}
+  #sheet{border-radius:18px}
+}
+#sheet .sheet-title{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:650;margin:0 0 14px}
+#sheet .sheet-title .grow{flex:1}
+#sheet .sheet-close{background:transparent;border:0;color:var(--muted);padding:6px;border-radius:8px;font-size:13px}
+#sheet .sheet-close:hover{background:var(--card-2);color:var(--fg)}
+#sheet .sheet-body{font-size:14px}
+#sheet .sheet-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+
+/* 状态行 + 工具按钮 */
+.toolbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:-4px 0 12px;min-height:30px}
+.toolbar .msg{margin:0}
+.toolbar button{flex:0 0 auto}
+
+/* 分段内容里的提示框 */
+.tip{font-size:12.5px;color:var(--muted);line-height:1.65;margin-top:10px}
+.tip b{color:var(--fg-2)}
+
+
+/* ============================================================
+   2026 重构：品牌渐变 + 玻璃卡片 + 仪表盘
+   ============================================================ */
+:root{
+  --bg:#f4f6fb; --card:rgba(255,255,255,.86); --card-2:#f2f5fa;
+  --accent:#1f6feb; --accent-2:#1859c9; --violet:#5b57d6; --cyan:#00a9e0;
+  --r:20px; --r-sm:12px;
+  --shadow:0 1px 2px rgba(16,24,40,.05),0 10px 30px -12px rgba(31,111,235,.14);
+  --shadow-lg:0 24px 60px -18px rgba(20,40,90,.28);
+  --bg-grad:
+    radial-gradient(900px 420px at 12% -80px,rgba(91,87,214,.20),transparent 65%),
+    radial-gradient(900px 460px at 88% -100px,rgba(0,169,224,.18),transparent 65%),
+    radial-gradient(700px 380px at 50% 115%,rgba(31,111,235,.10),transparent 65%);
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0a0f1c;--card:rgba(22,28,42,.82);--card-2:#171f30;
+    --bg-grad:
+      radial-gradient(900px 420px at 12% -80px,rgba(91,87,214,.34),transparent 65%),
+      radial-gradient(900px 460px at 88% -100px,rgba(0,169,224,.26),transparent 65%),
+      radial-gradient(700px 380px at 50% 115%,rgba(31,111,235,.18),transparent 65%);}
+}
+.wrap{max-width:860px;padding:0 20px}
+header.top{border-bottom:0;background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none}
+header.top .wrap{margin-top:14px;padding:14px 16px;border-radius:24px;
+  background:color-mix(in srgb,var(--card) 82%,transparent);
+  backdrop-filter:saturate(170%) blur(18px);-webkit-backdrop-filter:saturate(170%) blur(18px);
+  border:1px solid color-mix(in srgb,var(--line) 70%,transparent);box-shadow:var(--shadow)}
+.logo-img{width:38px;height:38px;border-radius:11px;flex:0 0 auto;box-shadow:0 6px 16px -4px rgba(31,111,235,.45)}
+.brand{display:flex;flex-direction:column;line-height:1.2}
+.brand .title{font-size:17px;font-weight:750;letter-spacing:-.2px}
+.brand-sub{font-size:11.5px;color:var(--muted);letter-spacing:.4px}
+nav.seg{padding:4px;gap:4px;width:100%;margin-top:12px;border-radius:16px;background:color-mix(in srgb,var(--card-2) 72%,transparent);border:1px solid color-mix(in srgb,var(--line) 55%,transparent)}
+nav.seg button{padding:9px 6px;border-radius:12px;font-size:13.5px;background:transparent}
+nav.seg button.on{color:#fff;background:linear-gradient(120deg,var(--violet),var(--accent) 55%,var(--cyan));
+  box-shadow:0 8px 20px -8px rgba(31,111,235,.65);font-weight:650}
+.card,details.group{border-radius:var(--r);backdrop-filter:saturate(150%) blur(10px);
+  -webkit-backdrop-filter:saturate(150%) blur(10px)}
+button{background:linear-gradient(120deg,var(--violet),var(--accent) 60%,var(--cyan));
+  border-radius:12px;font-weight:600;box-shadow:0 6px 16px -8px rgba(31,111,235,.7)}
+button:hover:not(:disabled){filter:brightness(1.07);background:linear-gradient(120deg,var(--violet),var(--accent) 60%,var(--cyan))}
+button.ghost,button.soft,button.danger,nav.seg button,#sheet .sheet-close{box-shadow:none}
+button.ghost{background:var(--card)} button.soft{background:var(--accent-soft)}
+input,textarea{border-radius:12px;background:color-mix(in srgb,var(--card) 70%,transparent)}
+.section-title{font-size:16px;font-weight:700;letter-spacing:-.1px;margin:28px 0 10px;color:var(--fg)}
+.section-title svg{width:18px;height:18px;color:var(--accent)}
+.chip{padding:5px 11px;font-size:12.5px;background:color-mix(in srgb,var(--card) 65%,transparent)}
+/* 仪表盘 */
+.dash{position:relative;overflow:hidden;border-radius:20px;padding:14px 16px;margin:12px 0 14px;color:#fff;
+  background:linear-gradient(125deg,#4a46c8 0%,#1f6feb 52%,#00a9e0 115%);
+  box-shadow:0 24px 50px -20px rgba(31,80,220,.65)}
+.dash::after{content:'';position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(420px 200px at 92% -40px,rgba(255,255,255,.35),transparent 65%)}
+.dash-main{display:flex;align-items:center;gap:14px;position:relative;z-index:1}
+.dash-icon{width:42px;height:42px;border-radius:11px;box-shadow:0 10px 24px -8px rgba(0,0,0,.45)}
+.dash-text{flex:1;min-width:0}
+.dash-title{font-size:17px;font-weight:750;letter-spacing:-.2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dash-sub{font-size:12.5px;opacity:.85;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dash .dot{display:inline-block;vertical-align:2px;margin-left:4px;width:8px;height:8px;border-radius:50%;background:#4ade80;flex:0 0 auto;
+  box-shadow:0 0 0 4px rgba(74,222,128,.3)}
+.dash.warn .dot{background:#fbbf24;box-shadow:0 0 0 4px rgba(251,191,36,.3)}
+.dash-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px;font-size:12.5px;opacity:.92;position:relative;z-index:1}position:relative;z-index:1}
+.dash .chip{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.22);color:#fff}
+.dash .chip b{color:#fff}
+.dash .chip.good,.dash .chip.warn{color:#fff}
+.dash-warn{font-size:12.5px;color:#ffe1a8}
+.dash-actions{display:flex;align-items:center;gap:10px;margin-top:14px;position:relative;z-index:1}
+.dash-url{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  background:rgba(0,0,0,.18);border-color:rgba(255,255,255,.18);color:#eaf2ff;
+  padding:9px 12px;border-radius:11px;font-size:12.5px}
+.dash-copy{background:rgba(255,255,255,.92);color:#1859c9;box-shadow:none;padding:7px 13px;font-size:13px;flex:0 0 auto}
+.dash-copy:hover:not(:disabled){background:#fff;filter:none}
+/* 登录 */
+.login-logo{width:64px;height:64px;border-radius:17px;display:block;margin-bottom:16px;
+  box-shadow:0 14px 30px -10px rgba(31,111,235,.55)}
+#login{border-radius:24px;padding:30px 28px}
+#login h1{font-size:22px;letter-spacing:-.2px}
+.toolbar button{border-radius:11px}
+.toast{border-radius:14px;backdrop-filter:blur(12px)}
+@media (max-width:560px){
+  .wrap{padding:0 14px}
+  .dash{padding:12px 14px;border-radius:18px}
+  .dash-title{font-size:16px}
+  header.top .wrap{margin-top:10px;padding:10px 12px;border-radius:18px}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <img class="logo-img" src="/icon.png" alt="">
+    <span class="brand"><span class="title">Alxa</span><span class="brand-sub">源服务端管理</span></span>
+    <span class="spacer"></span>
+    <button id="logoutBtn" class="ghost btn-sm hide" title="退出登录">退出</button>
+    <nav class="seg hide" id="mainNav">
+      <button data-seg="repos" class="on">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>收录
+      </button>
+      <button data-seg="settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 11-4 0v-.09a1.65 1.65 0 00-1-1.51 1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 110-4h.09a1.65 1.65 0 001.51-1 1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06a1.65 1.65 0 001.82.33h0a1.65 1.65 0 001-1.51V3a2 2 0 114 0v.09a1.65 1.65 0 001 1.51h0a1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82v0a1.65 1.65 0 001.51 1H21a2 2 0 110 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>服务端
+      </button>
+      <button data-seg="backups">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.7 4 3 9 3s9-1.3 9-3V5"/><path d="M3 12c0 1.7 4 3 9 3s9-1.3 9-3"/></svg>备份
+      </button>
+      <button data-seg="source">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 007.5.5l3-3a5 5 0 00-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 00-7.5-.5l-3 3a5 5 0 007 7l1.7-1.7"/></svg>源地址
+      </button>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap">
+
+<div id="stale" class="banner warn" style="margin-top:14px">
+  <span class="dot"></span>服务端已更新，点这里刷新页面加载新版本
+</div>
+
+<!-- 登录 -->
+<div id="login" class="login-wrap">
+  <div class="card" id="loginCard">
+    <img class="login-logo" src="/icon.png" alt=""><h1>Alxa 源服务端</h1>
+    <p class="lede">输入管理密钥登录，管理这个 AltStore / SideStore 源服务端。</p>
+    <label class="lbl" for="key">管理密钥</label>
+    <input id="key" type="password" placeholder="ADMIN_KEY" autocomplete="current-password" enterkeyhint="go">
+    <div class="row" style="margin-top:14px">
+      <button id="loginBtn">登录</button>
+    </div>
+    <div id="loginMsg" class="msg"></div>
+    <div class="hint" style="margin-top:14px">密钥只存在本机浏览器里，不会显示在地址栏。</div>
+  </div>
+</div>
+
+<!-- 管理 -->
+<div id="panel" class="hide" style="padding-top:16px">
+
+  <div id="summary" class="banner"></div>
+  <div class="toolbar">
+    <div id="status" class="msg"></div>
+    <span class="grow"></span>
+    <button id="reloadBtn" class="ghost xs icon" title="重新读取管理页的数据">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 11-2.6-6.4"/><path d="M21 3v5h-5"/></svg>重新加载
+    </button>
+    <button id="refreshSrcBtn" class="ghost xs icon" title="绕过缓存，立刻重新构建源">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 11-2.6-6.4"/><path d="M21 3v5h-5"/></svg>重建源
+    </button>
+  </div>
+
+  <!-- ================= 分段 1：仓库 ================= -->
+  <section class="pane" id="pane-repos">
+
+    <div class="section-title">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>
+      仓库 <span class="cnt" id="cntRepos"></span><span id="count" class="hide">0</span>
+      <span class="grow"></span>
+      <button id="addRepoBtn" class="soft xs icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>添加仓库
+      </button>
+    </div>
+    <div class="card list-card">
+      <div id="list"><div class="empty">加载中…</div></div>
+    </div>
+    <div class="tip">「↑ / ↓」调整在源里的显示顺序，「删除」从配置里移除。「重建源」会绕过缓存立刻重新拉 GitHub，一般不用点。</div>
+
+    <div class="section-title" style="margin-top:26px">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 007.5.5l3-3a5 5 0 00-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 00-7.5-.5l-3 3a5 5 0 007 7l1.7-1.7"/></svg>
+      外部源
+      <span class="grow"></span>
+      <button id="addFeedBtn" class="soft xs icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>添加外部源
+      </button>
+    </div>
+    <div class="card list-card">
+      <div id="feedList"><div class="empty">没有外部源</div></div>
+    </div>
+    <div class="tip">别人做好的 apps.json 链接，里面所有 App 会原样并进你的源，不做二次解析。</div>
+
+    <div class="section-title" style="margin-top:26px">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 19h16"/></svg>
+      导入 / 导出
+    </div>
+    <div class="card list-card">
+      <div class="row" style="padding:12px 0">
+        <button id="openImportBtn" class="ghost xs icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>批量导入
+        </button>
+        <button id="openExportBtn" class="ghost xs icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><path d="M7 10l5-5 5 5"/><path d="M12 5v12"/></svg>导出当前配置
+        </button>
+      </div>
+    </div>
+
+    <!-- 保留旧 ID（逻辑仍在用；导入弹窗里的控件） -->
+    <div id="importPane" class="hide">
+      <textarea id="importBox" rows="8" placeholder="altstoreio/AltStore&#10;https://github.com/huami1314/Facet&#10;https://raw.githubusercontent.com/xxx/yyy/main/altsource.json"></textarea>
+      <label class="switch" style="margin-top:6px">
+        <input type="checkbox" id="replaceAll">
+        <span class="sw-text"><span class="sw-title">替换现有配置</span></span>
+      </label>
+      <div id="importMsg" class="msg"></div>
+      <div class="row" style="margin-top:12px">
+        <button id="importBtn">导入</button>
+        <button id="exportBtn" class="ghost">导出到输入框</button>
+        <button id="copyBtn" class="ghost">复制</button>
+      </div>
+      <div class="tip">一行一个，可以混着写：<code>owner/repo</code>、GitHub 地址、外部源 .json 链接，会自动识别成仓库还是外部源。</div>
+    </div>
+
+    <!-- 添加仓库弹窗内容 -->
+    <div id="addRepoPane" class="hide">
+      <input id="addInput" placeholder="owner/repo，或粘贴 GitHub 地址" enterkeyhint="go">
+      <div id="addMsg" class="msg"></div>
+      <div class="row" style="margin-top:14px;justify-content:flex-end">
+        <button id="addBtn">添加仓库</button>
+      </div>
+    </div>
+
+    <!-- 添加外部源弹窗内容 -->
+    <div id="addFeedPane" class="hide">
+      <input id="feedInput" placeholder="https://.../altsource.json" enterkeyhint="go">
+      <div id="feedMsg" class="msg"></div>
+      <div class="row" style="margin-top:14px;justify-content:flex-end">
+        <button id="feedAddBtn">添加外部源</button>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ================= 分段 2：设置 ================= -->
+  <section class="pane" id="pane-settings" hidden>
+
+    <div class="section-title" style="margin-top:10px">源信息</div>
+    <div class="card">
+      <label class="block" for="nameInput">源名称</label>
+      <div class="row nowrap">
+        <input id="nameInput" class="grow" placeholder="My Apps">
+        <button id="nameSaveBtn">保存</button>
+        <button id="nameResetBtn" class="ghost">默认</button>
+      </div>
+      <div id="nameMsg" class="msg"></div>
+      <div class="hint">显示在 AltStore / SideStore 里的标题。</div>
+      <label class="block" for="iconInput" style="margin-top:16px">源图标</label>
+      <div class="row nowrap">
+        <img id="iconPreview" alt="" style="width:40px;height:40px;border-radius:10px;flex:0 0 auto;background:var(--card-2)">
+        <input id="iconInput" class="grow" placeholder="留空用默认图标（本站 /icon.png）">
+        <button id="iconSaveBtn">保存</button>
+        <button id="iconResetBtn" class="ghost">默认</button>
+      </div>
+      <div class="row nowrap" style="margin-top:8px">
+        <input id="iconFile" type="file" accept="image/png,image/jpeg,image/gif,image/webp" class="grow">
+        <button id="iconUploadBtn">上传图标</button>
+        <button id="iconClearUploadBtn" class="ghost">清除上传</button>
+      </div>
+      <div id="iconMsg" class="msg"></div>
+      <div class="hint">显示在 AltStore / SideStore 源列表里的图标。留空用本站默认图标，也可以填任意 http/https 图片链接。</div>
+    </div>
+
+    <div class="card">
+      <label class="switch" style="padding:0" for="preInput">
+        <input id="preInput" type="checkbox">
+        <span class="sw-text">
+          <span class="sw-title">包含预发布版本</span>
+          <span class="sw-desc">连 prerelease 的 Release 一起列出来（beta / alpha）。改完会重建缓存，稍慢一点。</span>
+        </span>
+      </label>
+    </div>
+
+    <div class="card">
+      <label class="block" for="sortInput">源内应用排序</label>
+      <div class="row nowrap">
+        <select id="sortInput" style="flex:1">
+          <option value="name">按名称升序（默认）</option>
+          <option value="added">按添加时间</option>
+        </select>
+      </div>
+      <div class="hint">决定源里应用的排列顺序，SideStore / AltStore 和客户端看到的都是这个顺序。改完会重建源。</div>
+    </div>
+
+    <div class="section-title" style="margin-top:22px">缓存与备份</div>
+    <div class="card">
+      <label class="block" for="ttlInput">缓存刷新间隔</label>
+      <div class="row nowrap">
+        <input id="ttlInput" type="number" min="30" max="86400" step="30" style="width:110px" placeholder="600" inputmode="numeric">
+        <span style="color:var(--muted);font-size:13px">秒</span>
+        <span class="grow"></span>
+        <button id="ttlSaveBtn">保存</button>
+        <button id="ttlResetBtn" class="ghost">默认</button>
+      </div>
+      <div id="ttlMsg" class="msg"></div>
+      <div class="hint">主源每 N 秒最多重建一次（默认 600 秒 = 10 分钟）。调短更实时，但 GitHub API 请求更多。</div>
+      <div class="row" style="margin-top:8px;gap:6px">
+        <button class="ghost xs" data-ttl="60">1 分钟</button>
+        <button class="ghost xs" data-ttl="300">5 分钟</button>
+        <button class="ghost xs" data-ttl="600">10 分钟</button>
+        <button class="ghost xs" data-ttl="3600">1 小时</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <label class="switch" style="padding:0" for="backupInput">
+        <input id="backupInput" type="checkbox">
+        <span class="sw-text">
+          <span class="sw-title">备份 IPA 到本地</span>
+          <span class="sw-desc">有更新时后台把最新版 IPA 存到 <code>数据目录/ipa-backups/&lt;bundleId&gt;/</code>，每个 App 保留最新 <b>3</b> 个版本。下载失败只记日志，不影响源。</span>
+        </span>
+      </label>
+      <div id="backupMsg" class="msg"></div>
+    </div>
+
+    <div class="section-title" style="margin-top:22px">GitHub 访问</div>
+    <div class="card">
+      <label class="block" for="tokenInput">GitHub Token</label>
+      <div class="row nowrap">
+        <input id="tokenInput" type="password" class="grow" placeholder="留空 = 不修改" autocomplete="off">
+        <button id="tokenSaveBtn">保存</button>
+        <button id="tokenClearBtn" class="ghost">清除</button>
+      </div>
+      <div id="tokenMsg" class="msg"></div>
+      <div class="hint">不填会受 GitHub 每小时 <b>60 次</b>匿名限额，仓库多了会拉不全。在 GitHub → Settings → Developer settings → Personal access tokens 生成，勾选 <code>public_repo</code>。</div>
+    </div>
+
+    <div class="card">
+      <label class="block" for="proxyInput">GitHub 镜像加速</label>
+      <div class="row nowrap">
+        <input id="proxyInput" class="grow" placeholder="https://gh-proxy.com/  （留空 = 直连）">
+        <button id="proxySaveBtn">保存</button>
+      </div>
+      <div class="row" style="margin-top:8px;gap:6px">
+        <button id="mirrorPickBtn" class="soft xs">从列表选择</button>
+        <button id="proxyTestBtn" class="ghost xs">测速</button>
+        <button id="proxyOffBtn" class="ghost xs">关闭镜像</button>
+      </div>
+      <div id="proxyMsg" class="msg"></div>
+
+      <div class="sub-card" style="margin-top:14px">
+        <label class="switch" style="padding:0" for="proxyInSourceInput">
+          <input id="proxyInSourceInput" type="checkbox">
+          <span class="sw-text">
+            <span class="sw-title">主源里也使用镜像地址</span>
+            <span class="sw-desc">关闭（默认）：源里输出的图标地址是 GitHub 原始地址，镜像只在服务端拉数据（读 IPA、合成图标、备份）时用。<br>打开：源里输出的 iconURL 也套镜像前缀（客户端下载图标也走镜像）—— 开启后会重建一次源。</span>
+          </span>
+        </label>
+      </div>
+
+      <div class="sub-card">
+        <label class="switch" style="padding:0" for="autoProxyInput">
+          <input id="autoProxyInput" type="checkbox">
+          <span class="sw-text">
+            <span class="sw-title">自动选择最快的镜像</span>
+            <span class="sw-desc">后台每 10 分钟轮换测速几个镜像（每次 3 个，低频），自动切到最快的那个。不用重建源，立即生效。</span>
+          </span>
+        </label>
+        <div id="autoProxyMsg" class="msg"></div>
+        <div id="mirrorInfo" class="hint" style="margin-top:6px"></div>
+      </div>
+
+      <div class="hint">下载 IPA 和图标会走它；失败自动回退直连。API 请求（api.github.com）不会走镜像，避免把 token 交给第三方。</div>
+    </div>
+
+    <div class="card">
+      <label class="block">描述本地化（简体中文）</label>
+      <label class="switch" style="padding:0" for="localizeInput">
+        <input id="localizeInput" type="checkbox">
+        <span class="sw-text">
+          <span class="sw-title">把英文的描述 / 更新日志翻成简体中文</span>
+          <span class="sw-desc">只翻「不是中文为主」的文本（中文原文不动）；译文按原文 hash 缓存，同一段只翻一次。需要先配好下面的 LLM。</span>
+        </span>
+      </label>
+      <div id="localizeMsg" class="msg"></div>
+
+      <div class="sub-card">
+        <label class="lbl" for="llmBaseInput">API 地址（OpenAI 兼容）</label>
+        <input id="llmBaseInput" placeholder="https://api.deepseek.com" autocomplete="off">
+        <label class="lbl" for="llmModelInput" style="margin-top:10px">模型</label>
+        <input id="llmModelInput" placeholder="deepseek-flash" autocomplete="off">
+        <label class="lbl" for="llmKeyInput" style="margin-top:10px">API Key</label>
+        <div class="row nowrap">
+          <input id="llmKeyInput" type="password" class="grow" placeholder="留空 = 不修改" autocomplete="off">
+          <button id="llmClearBtn" class="ghost">清除 Key</button>
+        </div>
+        <div id="llmMsg" class="msg"></div>
+        <div class="row" style="margin-top:10px;gap:6px;flex-wrap:wrap">
+          <button class="ghost xs" data-llm-preset="deepseek">DeepSeek</button>
+          <button class="ghost xs" data-llm-preset="openai">OpenAI</button>
+          <button id="llmSaveBtn">保存 LLM 设置</button>
+        </div>
+        <div class="hint">支持 DeepSeek / OpenAI / 任何 OpenAI 兼容网关（地址会拼上 <code>/chat/completions</code>）。</div>
+      </div>
+    </div>
+
+    <div class="section-title" style="margin-top:22px">官方源发布</div>
+    <div class="card">
+      <label class="block" for="publishModeInput">发布方式</label>
+      <div class="row nowrap">
+        <select id="publishModeInput" style="flex:1">
+          <option value="off">关闭（默认）</option>
+          <option value="repo">发布到 GitHub 仓库</option>
+          <option value="gist">发布到 Gist（没有仓库时用）</option>
+        </select>
+      </div>
+      <div class="hint">开启后，主源每次重建都会把清洗过的源 JSON 推到公开地址，别人订阅那个地址即可，不用连你的局域网。清洗规则：源图标换成公开图标、下载/图标地址去掉镜像前缀还原 GitHub 直连、去掉局域网地址引用；内容没变时不会重复推送。</div>
+
+      <div id="publishRepoFields">
+        <label class="lbl" for="publishRepoInput" style="margin-top:14px">发布仓库（owner/repo）</label>
+        <input id="publishRepoInput" placeholder="iLuxb/Alxa" autocomplete="off">
+        <div class="row nowrap" style="margin-top:10px;gap:10px">
+          <div class="grow">
+            <label class="lbl" for="publishPathInput">文件路径</label>
+            <input id="publishPathInput" placeholder="source.json" autocomplete="off">
+          </div>
+          <div class="grow">
+            <label class="lbl" for="publishBranchInput">分支</label>
+            <input id="publishBranchInput" placeholder="main" autocomplete="off">
+          </div>
+        </div>
+      </div>
+
+      <label class="lbl" for="publishTokenInput" style="margin-top:14px">发布 Token</label>
+      <div class="row nowrap">
+        <input id="publishTokenInput" type="password" class="grow" placeholder="留空 = 不修改" autocomplete="off">
+        <button id="publishTokenClearBtn" class="ghost">清除</button>
+      </div>
+      <div id="publishTokenMsg" class="msg"></div>
+      <details class="token-guide" id="publishTokenGuide">
+        <summary>Token 怎么获取？</summary>
+        <div id="publishTokenGuideRepo">
+          <ol>
+            <li>打开 <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">创建细粒度 Token</a>（github.com/settings/personal-access-tokens/new）</li>
+            <li>Token name 随便填，如 <code>alxa-publish</code>；Expiration 建议 90 天或更长（过期后需重新生成填入）</li>
+            <li>Repository access 选 Only select repositories，只勾目标仓库</li>
+            <li>Permissions 里 <code>Contents</code> 选 Read and write，其余不用</li>
+            <li>点 Generate token，复制 <code>github_pat_</code> 开头的 Token 粘贴到上面保存</li>
+          </ol>
+        </div>
+        <div id="publishTokenGuideGist" style="display:none">
+          <ol>
+            <li>打开 <a href="https://github.com/settings/tokens/new" target="_blank" rel="noopener">创建经典 Token</a>（github.com/settings/tokens/new，细粒度 Token 不支持 Gist）</li>
+            <li>Note 填 <code>alxa-publish</code>，Expiration 建议 90 天或更长（过期后需重新生成填入）</li>
+            <li>权限只勾 <code>gist</code> 一项</li>
+            <li>点 Generate token，复制 Token 粘贴到上面保存</li>
+          </ol>
+        </div>
+        <div>Token 只显示一次，别发给别人；服务端只存本地、不会回显，和拉取用的 GitHub Token 分开存。</div>
+      </details>
+
+      <div class="row" style="margin-top:14px;gap:8px;flex-wrap:wrap">
+        <button id="publishSaveBtn">保存发布设置</button>
+        <button id="publishNowBtn" class="soft">立即发布</button>
+      </div>
+      <div id="publishMsg" class="msg"></div>
+      <div id="publishStatus" class="hint"></div>
+
+      <label class="lbl" for="publishUrlInput" style="margin-top:14px">发布源地址</label>
+      <div class="row nowrap">
+        <input id="publishUrlInput" class="grow" readonly placeholder="启用发布后生成">
+        <button id="publishCopyBtn" class="ghost">复制</button>
+      </div>
+      <div class="hint">把这个地址添加到 SideStore / AltStore 即可订阅官方源。Gist 方式要等首次发布成功后才有地址。</div>
+    </div>
+
+    <!-- 镜像列表弹层的 pane（由 sheet 承担显示） -->
+    <div id="mirrorPane" class="hide">
+      <div class="hint" style="margin:0 0 8px">列表来自 git.hiwiki.org（每 12 小时抓一次）。状态列是我们自己测的。</div>
+      <div id="mirrorList"></div>
+    </div>
+
+  </section>
+
+  <!-- ================= 分段 3：备份 ================= -->
+  <section class="pane" id="pane-backups" hidden>
+    <div class="section-title" style="margin-top:10px">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.7 4 3 9 3s9-1.3 9-3V5"/><path d="M3 12c0 1.7 4 3 9 3s9-1.3 9-3"/></svg>
+      已备份的 IPA
+      <span class="cnt" id="backupSummary"></span>
+      <span class="grow"></span>
+      <button id="backupShowBtn" class="ghost xs icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 11-2.6-6.4"/><path d="M21 3v5h-5"/></svg>刷新列表
+      </button>
+    </div>
+    <div class="card" id="backupCard">
+      <div id="backupList"><div class="empty">加载中…</div></div>
+    </div>
+    <div class="tip">每个 App 保留最新 3 个版本，旧的自动清理。备份开关在「设置」里。</div>
+    <div id="backupOffHint" class="card hide" style="padding:14px 16px">
+      <div class="row" style="justify-content:space-between">
+        <span style="font-size:13.5px;color:var(--warn)">备份当前未开启</span>
+        <button id="gotoBackupSetting" class="soft xs">去设置里开启</button>
+      </div>
+    </div>
+
+    <!-- 隐藏的旧显示元素 -->
+    <div id="backupHidden" class="hide"></div>
+  </section>
+
+  <!-- ================= 分段 4：源地址 ================= -->
+  <section class="pane" id="pane-source" hidden>
+    <div class="section-title" style="margin-top:10px">源地址</div>
+    <div class="card">
+      <div id="srcUrl">—</div>
+      <div class="row" style="margin-top:12px">
+        <button id="copySrcBtn" class="soft xs icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>复制地址
+        </button>
+      </div>
+      <div class="hint">把这个地址添加到 SideStore / AltStore 里即可订阅。</div>
+    </div>
+    <div class="card">
+      <div class="hint" style="margin-top:0">支持 <code>?plain=1</code> 纯文本模式（不解析 Markdown 的客户端用）。</div>
+    </div>
+  </section>
+
+</div>
+
+</div><!-- /wrap -->
+
+<div id="sheetMask"><div id="sheet">
+  <div class="sheet-title"><span id="sheetTitle" class="grow"></span><button id="sheetClose" class="sheet-close">取消</button></div>
+  <div id="sheetBody" class="sheet-body"></div>
+</div></div>
+
+<div id="sheetHold" class="hide"></div>
+<div id="toasts"></div>
+<div id="modalMask"><div id="modalBox">
+  <p id="modalText"></p>
+  <div class="row"><button id="modalCancel" class="ghost">取消</button><button id="modalOk" class="danger">确定</button></div>
+</div></div>
+
+<script>
+// ---- 版本探测（放在最前面）----
+// Safari 会把管理页 HTML 缓存住（服务端给了 no-store 也可能不认），
+// 这里用「带随机参数的请求」去问服务端当前版本，发现和页面不一致就直接 reload。
+// 清掉缓存的 URL 参数也能绕开缓存，所以?v=xxx 这种形式很关键。
+(function () {
+  const PAGE_VER = document.documentElement.dataset.adminVersion || '';
+  async function check() {
+    try {
+      const r = await fetch('/admin/version?t=' + Date.now(), { cache: 'no-store' });
+      if (!r.ok) return;
+      const j = await r.json();
+      if (j.version && PAGE_VER && j.version !== PAGE_VER) {
+        // 地址加一个时间戳，强制 Safari 重新取 HTML
+        location.href = location.pathname + '?t=' + Date.now();
+      }
+    } catch {}
+  }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
+  // Safari 的 bfcache：从后退/前进回来时页面是内存里的旧快照，也要查一次
+  window.addEventListener('pageshow', (e) => { check(); });
+  setTimeout(check, 1500);
+  setInterval(check, 30000);
+})();
+const $ = (id) => document.getElementById(id);
+const storeKey = 'gh-source-admin-key';
+let state = { watch: [], exclude: [], feeds: [], proxy: '', ttl: 600, name: '', prerelease: false, sort: 'name', backup: false, autoProxy: false, proxyInSource: false, localize: false, llm: { baseURL: '', model: '', apiKeySet: false, apiKeyHint: '' }, backupAvailable: false, token: {}, defaults: {}, cache: null, publish: { publishMode: 'off', publishRepo: '', publishPath: 'source.json', publishBranch: 'main', publishGistId: '', publishToken: { set: false, hint: '' }, publishLastAt: 0, publishLastResult: '', publishLastError: '', publishURL: '' } };
+// 记住页面加载时的服务端版本；之后每次响应对比，不一致就提示刷新
+let pageVersion = null;
+
+function checkVersion(j) {
+  if (!j || !j.version) return;
+  if (pageVersion === null) { pageVersion = j.version; return; }
+  if (pageVersion !== j.version) {
+    const el = $('stale');
+    if (el) el.classList.add('show');
+  }
+}
+
+function msg(el, text, kind) {
+  el.textContent = text || '';
+  el.className = 'msg' + (kind ? ' ' + kind : '');
+}
+
+// ---------- 交互基础设施：toast + 确认框 ----------
+// 统一右下角/底部飘出的提示，比每个卡片底下各自一行 msg 清楚得多
+function toast(text, kind = 'info', ms = 2600) {
+  const box = $('toasts');
+  if (!box) return;
+  const el = document.createElement('div');
+  el.className = 'toast ' + kind;
+  el.textContent = text;
+  box.appendChild(el);
+  setTimeout(() => {
+    el.style.transition = 'opacity .2s';
+    el.style.opacity = '0';
+    setTimeout(() => el.remove(), 220);
+  }, ms);
+}
+
+// 自定义确认框，替代 confirm()（原生弹窗太丑，手机上也难看）
+function askConfirm(text, okLabel = '确定') {
+  return new Promise((resolve) => {
+    const mask = $('modalMask');
+    $('modalText').textContent = text;
+    $('modalOk').textContent = okLabel;
+    mask.classList.add('show');
+    const done = (v) => {
+      mask.classList.remove('show');
+      $('modalOk').onclick = null;
+      $('modalCancel').onclick = null;
+      mask.onclick = null;
+      resolve(v);
+    };
+    $('modalOk').onclick = () => done(true);
+    $('modalCancel').onclick = () => done(false);
+    mask.onclick = (e) => { if (e.target === mask) done(false); };
+    setTimeout(() => $('modalOk').focus(), 30);
+  });
+}
+
+
+// 多选一确认框：options = [{ label, value, cls }]，返回被点击的 value（点遮罩 = null）
+// 例：删除仓库时问「只删配置 / 连同备份一起删 / 取消」
+function askChoice(text, options) {
+  return new Promise((resolve) => {
+    const mask = $('modalMask');
+    const box = $('modalBox');
+    const row = box.querySelector('.row');
+    const backup = row.innerHTML;
+    $('modalText').textContent = text;
+    row.innerHTML = '';
+    const btns = options.map((o) => {
+      const b = document.createElement('button');
+      b.className = o.cls || 'ghost';
+      b.textContent = o.label;
+      b.onclick = () => done(o.value);
+      row.appendChild(b);
+      return b;
+    });
+    mask.classList.add('show');
+    const done = (v) => {
+      mask.classList.remove('show');
+      row.innerHTML = backup;
+      mask.onclick = null;
+      resolve(v);
+    };
+    mask.onclick = (e) => { if (e.target === mask) done(null); };
+    setTimeout(() => (btns[btns.length - 1] || row).focus && btns[btns.length - 1].focus(), 30);
+  });
+}
+
+// ---------- 删除前询问：是否把已备份的 IPA 一起删掉 ----------
+// kind 只是用来提示；sourceKey 是 sourceURL：仓库是 https://github.com/<owner>/<repo>，
+// 外部源就是它的 json 地址。
+// 返回 null = 用户取消；返回 { bundles: [...] } = 继续删除，bundles 是需要删的备份 bundleId
+async function askDeleteBackups(kind, sourceKey, confirmText) {
+  let matched = [];
+  try {
+    const j = await api('/backups');
+    matched = (j.items || []).filter((it) => it.sourceURL && it.sourceURL === sourceKey);
+  } catch { /* 拿不到备份列表就当没有备份 */ }
+  if (!matched.length) {
+    return (await askConfirm(confirmText, '删除')) ? { bundles: [] } : null;
+  }
+  const names = matched.map((it) => it.name || it.bundleIdentifier);
+  const preview = names.slice(0, 4).join('、') + (names.length > 4 ? ` 等 ${names.length} 个` : '');
+  const pick = await askChoice(
+    confirmText + '\n\n它还有 ' + matched.length + ' 个已备份的 IPA：' + preview + '。\n要一起删除这些备份吗？',
+    [
+      { label: '取消', value: 'cancel', cls: 'ghost' },
+      { label: '只删配置', value: 'keep', cls: 'ghost' },
+      { label: '连同备份一起删', value: 'purge', cls: 'danger' },
+    ],
+  );
+  if (!pick || pick === 'cancel') return null;
+  if (pick === 'keep') return { bundles: [] };
+  return { bundles: matched.map((it) => it.bundleIdentifier) };
+}
+
+async function deleteBackups(bundles) {
+  if (!bundles || !bundles.length) return;
+  try {
+    const r = await api('/backups/delete', { method: 'POST', body: JSON.stringify({ bundles }) });
+    const n = (r.results || []).filter((x) => x.removed).length;
+    if (n) toast(`已删除 ${n} 个 App 的备份`, 'ok');
+  } catch (e) {
+    toast('删除备份失败：' + e.message, 'err', 4000);
+  }
+}
+
+// 与 Worker 端 parseRepo 等价
+function parseRepo(input) {
+  if (!input) return null;
+  let v = String(input).trim();
+  if (!v) return null;
+  v = v.replace(/^git@github\.com:/i, '').replace(/^(?:https?|ssh):\/\//i, '')
+    .replace(/^[\w.-]+@/, '').replace(/^(?:www\.)?github\.com\//i, '')
+    .replace(/^\/+/, '').split(/[?#]/)[0];
+  const seg = v.split('/').filter(Boolean);
+  if (seg.length < 2) return null;
+  const owner = seg[0];
+  const repo = seg[1].replace(/\.git$/i, '');
+  if (!/^[A-Za-z0-9._-]+$/.test(owner) || !/^[A-Za-z0-9._-]+$/.test(repo)) return null;
+  if (['refresh', 'config', 'api', 'admin'].includes(owner.toLowerCase())) return null;
+  // gitlab.com/a/b 这类：owner 位置是别的域名，直接拒绝
+  if (/^[\w-]+(?:\.[\w-]+)+$/.test(owner) && /\.(?:com|org|net|io|dev|so|cn|me|app)$/i.test(owner)) return null;
+  return owner + '/' + repo;
+}
+
+// 与服务端 src/parse.mjs 规则一致，仅用于导入前预览
+const RESERVED = ['refresh', 'config', 'api', 'admin'];
+const DOMAIN_TAIL = /\.(?:com|org|net|io|dev|so|cn|me|app|xyz|top|cc|to|link|site|json)$/i;
+
+function previewImport(text) {
+  const repos = [], feeds = [], invalid = [];
+  const seenR = new Set(), seenF = new Set();
+  const addRepo = (r) => { if (r && !seenR.has(r)) { seenR.add(r); repos.push(r); } };
+  for (const raw of String(text || '').split(/[\n\r]+/)) {
+    const line = raw.replace(/^\s*(?:[-*+•·]|\d+[.)、])\s+/, '').replace(/^\s*["'`]|["'`]\s*$/g, '').trim();
+    if (!line || line.startsWith('#') || line.startsWith('//')) continue;
+    if (/^https?:\/\//i.test(line)) {
+      if (/^https?:\/\/(?:www\.)?github\.com\//i.test(line)) { const r = parseRepo(line); r ? addRepo(r) : invalid.push(line); }
+      else if (/^https?:\/\/(?:www\.)?(?:gitlab|bitbucket|gitee|codeberg)\./i.test(line)) invalid.push(line);
+      else { const u = line.split(/[?#]/)[0]; if (!seenF.has(u)) { seenF.add(u); feeds.push(u); } }
+      continue;
+    }
+    if (/^git@github\.com:/i.test(line)) { const r = parseRepo(line); r ? addRepo(r) : invalid.push(line); continue; }
+    if (/^[A-Za-z0-9._-]+\/[A-Za-z0-9._-]+$/.test(line)) { const r = parseRepo(line); r ? addRepo(r) : invalid.push(line); continue; }
+    if (line.includes(',') && line.split(',').every((x) => /^[A-Za-z0-9._-]+\/[A-Za-z0-9._-]+$/.test(x.trim()))) {
+      line.split(',').forEach((x) => addRepo(parseRepo(x.trim())));
+      continue;
+    }
+    invalid.push(line);
+  }
+  return { repos, feeds, invalid };
+}
+
+async function api(path, opts = {}) {
+  const key = localStorage.getItem(storeKey) || '';
+  const r = await fetch(path, {
+    ...opts,
+    headers: { 'x-admin-key': key, ...(opts.body ? { 'content-type': 'application/json' } : {}) },
+  });
+  if (r.status === 403) throw new Error('密钥不对或已失效');
+  const j = await r.json();
+  if (!r.ok) throw new Error(j.error || ('HTTP ' + r.status));
+  return j;
+}
+
+// 从 /config（或 /publish）响应里摘出官方源发布状态
+function applyPublish(j) {
+  if (!j || j.publishMode === undefined) return;
+  state.publish = {
+    publishMode: j.publishMode || 'off',
+    publishRepo: j.publishRepo || '',
+    publishPath: j.publishPath || 'source.json',
+    publishBranch: j.publishBranch || 'main',
+    publishGistId: j.publishGistId || '',
+    publishToken: j.publishToken || { set: false, hint: '' },
+    publishLastAt: j.publishLastAt || 0,
+    publishLastResult: j.publishLastResult || '',
+    publishLastError: j.publishLastError || '',
+    publishURL: j.publishURL || '',
+  };
+}
+
+async function load(quiet) {
+  if (!quiet) setBusy(true, '刷新中…');
+  try {
+    const j = await api('/config');
+    checkVersion(j);
+    state.watch = j.watch || [];
+    state.exclude = j.exclude || [];
+    state.feeds = j.feeds || [];
+    state.proxy = j.proxy || '';
+    state.ttl = j.ttl || 600;
+    state.name = j.name || '';
+    state.icon = j.icon || '';
+    state.iconUploaded = !!j.iconUploaded;
+    state.prerelease = !!j.prerelease;
+    state.sort = j.sort === 'added' ? 'added' : 'name';
+    state.serverVersion = j.serverVersion || '';
+    state.buildTime = j.buildTime || '';
+    state.backup = !!j.backup;
+    state.autoProxy = !!j.autoProxy;
+    state.proxyInSource = !!j.proxyInSource;
+    state.localize = !!j.localize;
+    state.llm = j.llm || state.llm;
+    state.backupAvailable = !!j.backupAvailable;
+    state.token = j.token || {};
+    state.defaults = j.defaults || {};
+    state.cache = { state: j.state, ageSeconds: j.ageSeconds, generatedAt: j.generatedAt };
+    applyPublish(j);
+    render();
+    renderFeeds();
+    renderProxy();
+    renderTtl();
+    renderName();
+    renderBackup();
+    renderToken();     // 漏了这一行 → 改完名称后 token 提示不会刷新
+    renderPublish();
+    renderSummary();
+    if (!quiet) setBusy(false, '');
+  } catch (e) {
+    setBusy(false, '', false);
+    $('list').innerHTML = '<div class="empty">' + e.message + '</div>';
+    if (/密钥/.test(e.message)) logout();
+  }
+}
+
+let saving = false;
+
+async function save(note) {
+  if (saving) return false;
+  saving = true;
+  setBusy(true, note || '保存中…');
+  try {
+    const j = await api('/config', {
+      method: 'POST',
+      body: JSON.stringify({ watch: state.watch, exclude: state.exclude, feeds: state.feeds, proxy: state.proxy, ttl: state.ttl, name: state.name, icon: state.icon || '', prerelease: state.prerelease, sort: state.sort, backup: state.backup, autoProxy: state.autoProxy, proxyInSource: state.proxyInSource, localize: state.localize }),
+    });
+    checkVersion(j);
+    state.watch = j.watch;
+    state.exclude = j.exclude;
+    state.feeds = j.feeds || [];
+    state.proxy = j.proxy || '';
+    state.ttl = j.ttl || 600;
+    state.name = j.name || '';
+    state.icon = j.icon || '';
+    state.iconUploaded = !!j.iconUploaded;
+    state.prerelease = !!j.prerelease;
+    state.sort = j.sort === 'added' ? 'added' : 'name';
+    state.serverVersion = j.serverVersion || '';
+    state.buildTime = j.buildTime || '';
+    state.backup = !!j.backup;
+    state.autoProxy = !!j.autoProxy;
+    state.proxyInSource = !!j.proxyInSource;
+    state.backupAvailable = !!j.backupAvailable;
+    state.token = j.token || {};
+    state.defaults = j.defaults || {};
+    state.cache = { state: j.state, ageSeconds: j.ageSeconds, generatedAt: j.generatedAt };
+    applyPublish(j);
+    render();
+    renderFeeds();
+    renderProxy();
+    renderTtl();
+    renderName();
+    renderBackup();
+    renderToken();
+    renderPublish();
+    renderSummary();
+    setBusy(true, '已保存，正在刷新…');
+    await load(true);
+    setBusy(false, '已保存 ✓');
+    // 这里不弹 toast：具体操作（添加/删除/上移…）各自给更准确的提示，
+    // 避免出现两条「已保存」。
+    // 配置变了主源要重建（新仓库首次构建可能要几十秒）。
+    // 这里提示一下，免得用户以为没生效。
+    noticeRebuild();
+    return true;
+  } catch (e) {
+    setBusy(false, '', false);
+    toast('保存失败：' + e.message, 'err', 4000);
+    return false;
+  } finally {
+    saving = false;
+  }
+}
+
+// 保存后主源会在后台重建。点开源地址确认一下「是不是新的」。
+// 这里不做轮询，只是把状态写清楚。
+let rebuildTimer = null;
+let rebuildPolls = 0;
+
+// 保存后主源会在后台重建。轮询 /config 看缓存什么时候变新鲜，
+// 好了就提示一下（最多看 ~60 秒，超了就停，别一直转）。
+function noticeRebuild() {
+  if (rebuildTimer) clearTimeout(rebuildTimer);
+  rebuildPolls = 0;
+  const el = $('status');
+  if (el) { el.textContent = '已保存，源正在后台重建…'; el.className = 'msg ok'; }
+
+  const poll = async () => {
+    rebuildPolls++;
+    try {
+      const j = await api('/config');
+      if (j.state === 'fresh') {
+        state.cache = { state: j.state, ageSeconds: j.ageSeconds, generatedAt: j.generatedAt };
+        renderSummary();
+        if (el) { el.textContent = '已保存 ✓ 源已就绪'; }
+        return;
+      }
+      if (rebuildPolls >= 30) {  // 约 60 秒
+        if (el) el.textContent = '已保存 ✓（后台仍在重建）';
+        return;
+      }
+    } catch {}
+    rebuildTimer = setTimeout(poll, 2000);
+  };
+  rebuildTimer = setTimeout(poll, 1500);
+}
+
+// 全局保存状态：保存中禁用所有操作按钮（避免连点重复提交）
+function setBusy(busy, text, isErr) {
+  const el = $('status');
+  if (el) {
+    el.textContent = text || '';
+    el.className = 'msg' + (isErr ? ' err' : ' ok');
+  }
+  document.body.classList.toggle('saving', !!busy);
+  // 保存中：主按钮转圈 + 禁用
+  ['addBtn', 'reloadBtn'].forEach((id) => {
+    const b = $(id);
+    if (!b) return;
+    b.disabled = !!busy;
+    if (busy) {
+      if (!b.dataset.label) b.dataset.label = b.textContent;
+      b.innerHTML = '<span class="spin"></span>' + b.dataset.label;
+    } else if (b.dataset.label) {
+      b.textContent = b.dataset.label;
+    }
+  });
+}
+
+function render() {
+  $('count').textContent = state.watch.length;
+  const list = $('list');
+  if (!state.watch.length) {
+    list.innerHTML = '<div class="empty">还没有仓库</div>';
+    return;
+  }
+  list.innerHTML = '';
+  state.watch.forEach((repo, i) => {
+    const row = document.createElement('div');
+    row.className = 'item';
+
+    const name = document.createElement('span');
+    name.className = 'name';
+    name.textContent = repo;
+    name.title = repo;
+
+    const ops = document.createElement('div');
+    ops.className = 'ops';
+
+    const mk = (label, fn, cls) => {
+      const b = document.createElement('button');
+      b.className = cls || 'ghost';
+      b.textContent = label;
+      b.onclick = fn;
+      return b;
+    };
+
+    ops.appendChild(mk('↑', async () => {
+      if (i === 0) return;
+      state.watch.splice(i - 1, 0, state.watch.splice(i, 1)[0]);
+      if (await save('正在上移…')) toast('已上移', 'ok', 1200);
+    }, 'ghost arrow'));
+
+    ops.appendChild(mk('↓', async () => {
+      if (i === state.watch.length - 1) return;
+      state.watch.splice(i + 1, 0, state.watch.splice(i, 1)[0]);
+      if (await save('正在下移…')) toast('已下移', 'ok', 1200);
+    }, 'ghost arrow'));
+
+    ops.appendChild(mk('删除', async () => {
+      const removedBundles = await askDeleteBackups('from-repo', 'https://github.com/' + repo,
+        '从源里移除 ' + repo + '？');
+      if (!removedBundles) return;              // 取消
+      state.watch = state.watch.filter((x) => x !== repo);
+      state.exclude = state.exclude.filter((x) => x !== repo);
+      if (await save('正在删除…')) {
+        if (removedBundles.bundles.length) await deleteBackups(removedBundles.bundles);
+        toast('已删除 ' + repo, 'ok');
+      }
+    }, 'danger'));
+
+    // 第一个不能上移，最后一个不能下移
+    ops.children[0].disabled = i === 0;
+    ops.children[1].disabled = i === state.watch.length - 1;
+
+    row.appendChild(name);
+    row.appendChild(ops);
+    list.appendChild(row);
+  });
+}
+
+function renderFeeds() {
+  const box = $('feedList');
+  if (!box) return;
+  if (!state.feeds.length) {
+    box.innerHTML = '<div class="empty" style="padding:6px 0">没有外部源</div>';
+    return;
+  }
+  box.innerHTML = '';
+  state.feeds.forEach((url) => {
+    const row = document.createElement('div');
+    row.className = 'item feed';
+    const name = document.createElement('span');
+    name.className = 'name';
+    try {
+      const u = new URL(url);
+      const parts = u.pathname.split('/').filter(Boolean);
+      name.textContent = (u.hostname === 'raw.githubusercontent.com' && parts.length >= 2)
+        ? parts[0] + '/' + parts[1] + ' · ' + parts[parts.length - 1]
+        : u.hostname + (u.pathname.length < 30 ? u.pathname : '');
+    } catch {
+      name.textContent = url.length > 44 ? url.slice(0, 44) + '…' : url;
+    }
+    name.title = url;
+    const ops = document.createElement('div');
+    ops.className = 'ops';
+    const b = document.createElement('button');
+    b.className = 'danger';
+    b.textContent = '移除';
+    b.onclick = async () => {
+      const removedBundles = await askDeleteBackups('feed', url, '不再合并这个外部源？');
+      if (!removedBundles) return;              // 取消
+      state.feeds = state.feeds.filter((f) => f !== url);
+      if (await save('正在移除外部源…')) {
+        if (removedBundles.bundles.length) await deleteBackups(removedBundles.bundles);
+        toast('已移除外部源', 'ok');
+      }
+    };
+    ops.appendChild(b);
+    row.appendChild(name);
+    row.appendChild(ops);
+    box.appendChild(row);
+  });
+}
+
+$('feedAddBtn').onclick = async () => {
+  const url = $('feedInput').value.trim();
+  if (!/^https?:\/\//i.test(url)) { msg($('feedMsg'), '请填写完整的 http(s) 链接', 'err'); return; }
+  if (state.feeds.includes(url)) { msg($('feedMsg'), '这个外部源已经在列表里了', 'err'); return; }
+  state.feeds.push(url);
+  if (await save('正在合并外部源…')) {
+    $('feedMsg').textContent = '';
+    $('feedInput').value = '';
+    closeSheet();
+    setSeg('repos', { keepScroll: true });
+    toast('已添加外部源', 'ok');
+  }
+};
+$('feedInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('feedAddBtn').click(); });
+
+let previewTimer = null;
+$('importBox').addEventListener('input', () => {
+  clearTimeout(previewTimer);
+  previewTimer = setTimeout(() => {
+    const text = $('importBox').value.trim();
+    if (!text) { msg($('importMsg'), '', ''); return; }
+    const p = previewImport(text);
+    let m = `识别到 ${p.repos.length} 个仓库、${p.feeds.length} 个外部源`;
+    if (p.invalid.length) m += `，${p.invalid.length} 行无法识别`;
+    msg($('importMsg'), m, p.invalid.length ? 'err' : 'ok');
+  }, 200);
+});
+
+$('importBtn').onclick = async () => {
+  const text = $('importBox').value.trim();
+  if (!text) { msg($('importMsg'), '请先粘贴要导入的内容', 'err'); return; }
+  const replace = $('replaceAll').checked;
+  if (replace && !(await askConfirm('会清空现有仓库和外部源，然后导入新内容。确定？', '清空并导入'))) return;
+  $('importBtn').disabled = true;
+  setBusy(true, '正在导入…');
+  try {
+    const j = await api('/config', {
+      method: 'POST',
+      body: JSON.stringify({ text, replace }),
+    });
+    state.watch = j.watch || [];
+    state.exclude = j.exclude || [];
+    state.feeds = j.feeds || [];
+    render();
+    renderFeeds();
+    const info = j.imported || {};
+    let m = `已导入：${info.repos || 0} 个仓库、${info.feeds || 0} 个外部源`;
+    if (info.invalid && info.invalid.length) {
+      m += `；${info.invalid.length} 行无法识别：${info.invalid.slice(0, 3).join('、')}`;
+      msg($('importMsg'), m, 'err');
+    } else {
+      msg($('importMsg'), m, 'ok');
+    }
+    setBusy(true, '正在刷新源…');
+    await load(true);
+    setBusy(false, '已保存 ✓');
+  } catch (e) {
+    setBusy(false, '');
+    msg($('importMsg'), e.message, 'err');
+  } finally {
+    $('importBtn').disabled = false;
+  }
+};
+
+$('exportBtn').onclick = () => {
+  const lines = [];
+  if (state.watch.length) {
+    lines.push('# 仓库');
+    // 导出成完整地址：比 owner/repo 更容易辨认，
+    // 而且导入时也能被正确识别（识别逻辑本身支持 github.com 地址）
+    state.watch.forEach((r) => lines.push('https://github.com/' + r));
+  }
+  if (state.feeds.length) {
+    if (lines.length) lines.push('');
+    lines.push('# 外部源');
+    state.feeds.forEach((f) => lines.push(f));
+  }
+  $('importBox').value = lines.join('\n');
+  msg($('importMsg'), '已导出到上面的输入框，可直接编辑或复制', 'ok');
+};
+
+$('copyBtn').onclick = async () => {
+  const text = $('importBox').value;
+  if (!text) { msg($('importMsg'), '上面没有内容可复制', 'err'); return; }
+  try {
+    await navigator.clipboard.writeText(text);
+    msg($('importMsg'), '已复制', 'ok');
+  } catch {
+    $('importBox').select();
+    msg($('importMsg'), '请手动复制（已选中）', 'err');
+  }
+};
+
+function renderProxy() {
+  const el = $('proxyInput');
+  if (!el) return;
+  el.value = state.proxy || '';
+  msg($('proxyMsg'), state.proxy ? '当前：' + state.proxy : '当前：直连（未使用镜像）', state.proxy ? 'ok' : '');
+  if ($('autoProxyInput')) $('autoProxyInput').checked = !!state.autoProxy;
+  if ($('proxyInSourceInput')) $('proxyInSourceInput').checked = !!state.proxyInSource;
+  msg($('autoProxyMsg'), state.autoProxy ? '已开启：后台会轮换测速并自动切到最快镜像' : '', '');
+  renderMirrorInfo();
+  renderLocalize();
+}
+
+let mirrorCache = null;   // /mirrors 响应（弹层打开时用）
+function renderMirrorInfo() {
+  const el = $('mirrorInfo');
+  if (!el) return;
+  if (!mirrorCache) { el.textContent = ''; return; }
+  const n = (mirrorCache.mirrors || []).length;
+  const t = mirrorCache.fetchedAt ? new Date(mirrorCache.fetchedAt).toLocaleString() : '—';
+  el.textContent = `镜像列表：${n} 个 · 抓取于 ${t}`;
+}
+
+async function loadMirrors(force) {
+  try {
+    mirrorCache = await api('/mirrors' + (force ? '?refresh=1' : ''));
+    renderMirrorInfo();
+    return mirrorCache;
+  } catch (e) {
+    toast('读取镜像列表失败：' + e.message, 'err', 4000);
+    return null;
+  }
+}
+
+function fmtMs(ms) {
+  if (ms == null) return '—';
+  return ms >= 1000 ? (ms / 1000).toFixed(1) + ' s' : ms + ' ms';
+}
+
+// 镜像列表弹层：按「我们的测速 ms」升序排（没测过的排后），点击一项直接应用
+async function openMirrorSheet() {
+  openSheet('选择镜像', $('mirrorPane'));
+  const box = $('mirrorList');
+  box.innerHTML = '<div class="empty">加载中…</div>';
+  const d = await loadMirrors(true);
+  if (!d) { box.innerHTML = '<div class="empty">加载失败</div>'; return; }
+  const cur = (state.proxy || '').replace(/\/+$/, '').replace(/^https?:\/\//, '');
+  const list = (d.mirrors || []).filter((m) => !m.retired);
+  const score = (m) => (m.health && m.health.ok ? m.health.ms : (m.health ? 1e9 : 5e8));
+  list.sort((a, b) => score(a) - score(b));
+  box.innerHTML = '';
+  list.forEach((m) => {
+    const row = document.createElement('div');
+    row.className = 'mir-row' + (m.key === cur ? ' cur' : '');
+    const main = document.createElement('div');
+    main.className = 'mir-main';
+    const nm = document.createElement('div');
+    nm.className = 'mir-name';
+    nm.textContent = m.key;
+    main.appendChild(nm);
+    const sub = document.createElement('div');
+    sub.className = 'mir-sub';
+    const h = m.health;
+    const bits = [];
+    bits.push(m.network || '未知网络');
+    if (m.offlineSince) bits.push('可能已下线（' + m.offlineSince + ' 起）');
+    if (h) bits.push(h.ok ? '我们测 ' + fmtMs(h.ms) : '我们测：连不上');
+    else bits.push('未测');
+    if (m.latency != null) bits.push('上游延迟 ' + fmtMs(m.latency));
+    sub.textContent = bits.join(' · ');
+    main.appendChild(sub);
+    row.appendChild(main);
+    const right = document.createElement('div');
+    right.className = 'mir-right';
+    if (m.key === cur) right.textContent = '当前';
+    else {
+      const b = document.createElement('button');
+      b.className = 'ghost xs';
+      b.textContent = '使用';
+      b.onclick = async () => { closeSheet(); await applyProxy(m.base); };
+      right.appendChild(b);
+    }
+    row.appendChild(right);
+    box.appendChild(row);
+  });
+}
+
+function renderLocalize() {
+  if (!$('localizeInput')) return;
+  $('localizeInput').checked = !!state.localize;
+  const l = state.llm || {};
+  if ($('llmBaseInput') && document.activeElement !== $('llmBaseInput')) $('llmBaseInput').value = l.baseURL || '';
+  if ($('llmModelInput') && document.activeElement !== $('llmModelInput')) $('llmModelInput').value = l.model || '';
+  const ready = !!(l.baseURL && l.model && l.apiKeySet);
+  msg($('localizeMsg'), state.localize
+      ? (ready ? '已开启本地化（已配好 LLM）' : '已开启，但 LLM 还没配全（要填地址/模型/Key 才会生效）')
+      : '未开启：描述与更新日志保持原文',
+      state.localize && !ready ? 'err' : '');
+  msg($('llmMsg'), l.apiKeySet ? ('API Key 已设置（' + (l.apiKeyHint || '') + '）') : 'API Key 未设置', l.apiKeySet ? 'ok' : '');
+}
+$('localizeInput').onchange = () => {
+  state.localize = $('localizeInput').checked;
+  save('正在保存本地化设置…').then((ok) => { if (ok) toast(state.localize ? '已开启描述本地化' : '已关闭描述本地化', 'ok'); });
+};
+$('llmSaveBtn').onclick = async () => {
+  const baseURL = ($('llmBaseInput').value || '').trim();
+  const model = ($('llmModelInput').value || '').trim();
+  const apiKey = ($('llmKeyInput').value || '').trim();
+  if (!baseURL || !model) { msg($('llmMsg'), '请填写 API 地址和模型名', 'err'); return; }
+  saving = true; setBusy(true, '正在保存 LLM 设置…');
+  try {
+    const j = await api('/config', { method: 'POST', body: JSON.stringify({ llm: { baseURL, model, ...(apiKey ? { apiKey } : {}) } }) });
+    checkVersion(j);
+    state.llm = j.llm || state.llm;
+    $('llmKeyInput').value = '';
+    renderLocalize();
+    setBusy(false, '已保存 ✓');
+    toast('LLM 设置已保存', 'ok');
+  } catch (e) { setBusy(false, '', false); toast('保存失败：' + e.message, 'err', 4000); }
+  finally { saving = false; }
+};
+$('llmClearBtn').onclick = async () => {
+  if (!(await askConfirm('清除已保存的 API Key？', '清除'))) return;
+  saving = true; setBusy(true, '正在清除…');
+  try {
+    const j = await api('/config', { method: 'POST', body: JSON.stringify({ llm: { apiKey: '' } }) });
+    state.llm = j.llm || state.llm;
+    renderLocalize();
+    setBusy(false, '已清除 ✓');
+    toast('API Key 已清除', 'ok');
+  } catch (e) { setBusy(false, '', false); toast('清除失败：' + e.message, 'err', 4000); }
+  finally { saving = false; }
+};
+document.querySelectorAll('[data-llm-preset]').forEach((b) => {
+  b.onclick = () => {
+    const p = b.dataset.llmPreset;
+    if (p === 'deepseek') { $('llmBaseInput').value = 'https://api.deepseek.com'; $('llmModelInput').value = 'deepseek-flash'; }
+    if (p === 'openai') { $('llmBaseInput').value = 'https://api.openai.com/v1'; $('llmModelInput').value = 'gpt-4o-mini'; }
+  };
+});
+
+// ---------- 官方源发布 ----------
+function renderPublish() {
+  if (!$('publishModeInput')) return;
+  const p = state.publish || {};
+  // 正在输入的框不覆盖（load/save 后会重渲染，别把打了一半的内容冲掉）
+  const setVal = (id, v) => { const el = $(id); if (el && document.activeElement !== el) el.value = v; };
+  setVal('publishModeInput', p.publishMode || 'off');
+  setVal('publishRepoInput', p.publishRepo || '');
+  setVal('publishPathInput', p.publishPath || 'source.json');
+  setVal('publishBranchInput', p.publishBranch || 'main');
+  $('publishRepoFields').style.display = ($('publishModeInput').value === 'repo') ? '' : 'none';
+  syncPublishTokenGuide();
+  const t = p.publishToken || {};
+  msg($('publishTokenMsg'), t.set ? ('发布 Token 已设置（' + (t.hint || '') + '）') : '发布 Token 未设置', t.set ? 'ok' : '');
+  const bits = [];
+  if (!p.publishMode || p.publishMode === 'off') bits.push('当前未启用');
+  else if (p.publishMode === 'repo') bits.push('发布到仓库 ' + (p.publishRepo || '（未填）') + ' 的 ' + (p.publishPath || 'source.json') + '（' + (p.publishBranch || 'main') + ' 分支）');
+  else bits.push('发布到 Gist' + (p.publishGistId ? '（ID ' + p.publishGistId + '）' : '（首次发布时自动创建）'));
+  if (p.publishLastAt) {
+    bits.push('上次' + (p.publishLastResult === 'ok' ? '发布成功' : '发布失败') + '：' + new Date(p.publishLastAt).toLocaleString('zh-CN'));
+  } else if (p.publishMode && p.publishMode !== 'off') {
+    bits.push('还没有发布过');
+  }
+  if (p.publishLastResult === 'error' && p.publishLastError) bits.push('错误：' + p.publishLastError);
+  $('publishStatus').textContent = bits.join(' · ');
+  setVal('publishUrlInput', p.publishURL || '');
+}
+function syncPublishTokenGuide() {
+  const gist = $('publishModeInput').value === 'gist';
+  if ($('publishTokenGuideRepo')) $('publishTokenGuideRepo').style.display = gist ? 'none' : '';
+  if ($('publishTokenGuideGist')) $('publishTokenGuideGist').style.display = gist ? '' : 'none';
+}
+$('publishModeInput').onchange = () => {
+  $('publishRepoFields').style.display = ($('publishModeInput').value === 'repo') ? '' : 'none';
+  syncPublishTokenGuide();
+};
+// 保存发布设置。成功返回 true。token 输入框有值才带上（省略 = 不改）。
+async function savePublish() {
+  const mode = $('publishModeInput').value;
+  const repo = ($('publishRepoInput').value || '').trim();
+  const path = ($('publishPathInput').value || '').trim() || 'source.json';
+  const branch = ($('publishBranchInput').value || '').trim() || 'main';
+  const token = ($('publishTokenInput').value || '').trim();
+  if (mode === 'repo' && !repo) { msg($('publishMsg'), '请填写发布仓库（owner/repo）', 'err'); return false; }
+  if (mode !== 'off' && !token && !(state.publish.publishToken || {}).set) {
+    msg($('publishMsg'), '请填写发布 Token', 'err'); return false;
+  }
+  const j = await api('/config', {
+    method: 'POST',
+    body: JSON.stringify({
+      publishMode: mode, publishRepo: repo, publishPath: path, publishBranch: branch,
+      ...(token ? { publishToken: token } : {}),
+    }),
+  });
+  checkVersion(j);
+  applyPublish(j);
+  $('publishTokenInput').value = '';
+  renderPublish();
+  return true;
+}
+$('publishSaveBtn').onclick = async () => {
+  if (saving) return;
+  saving = true; setBusy(true, '正在保存发布设置…');
+  try {
+    if (await savePublish()) {
+      msg($('publishMsg'), '发布设置已保存', 'ok');
+      toast('发布设置已保存', 'ok');
+    }
+    setBusy(false, '已保存 ✓');
+  } catch (e) { setBusy(false, '', false); msg($('publishMsg'), '保存失败：' + e.message, 'err'); }
+  finally { saving = false; }
+};
+$('publishTokenClearBtn').onclick = async () => {
+  if (!(await askConfirm('清除已保存的发布 Token？清除后官方源发布会失败，直到重新填写。', '清除'))) return;
+  if (saving) return;
+  saving = true; setBusy(true, '正在清除…');
+  try {
+    const j = await api('/config', { method: 'POST', body: JSON.stringify({ publishToken: '' }) });
+    applyPublish(j);
+    $('publishTokenInput').value = '';
+    renderPublish();
+    setBusy(false, '已清除 ✓');
+    toast('发布 Token 已清除', 'ok');
+  } catch (e) { setBusy(false, '', false); msg($('publishMsg'), '清除失败：' + e.message, 'err'); }
+  finally { saving = false; }
+};
+$('publishNowBtn').onclick = async () => {
+  if (saving) return;
+  saving = true; setBusy(true, '正在发布…');
+  $('publishNowBtn').disabled = true;
+  try {
+    // 先把表单里的设置存下去，再发布，免得发的是旧配置
+    if (!(await savePublish())) { setBusy(false, '', false); return; }
+    const r = await fetch('/publish', {
+      method: 'POST',
+      headers: { 'x-admin-key': localStorage.getItem(storeKey) || '' },
+    });
+    const j = await r.json().catch(() => ({}));
+    applyPublish(j);
+    renderPublish();
+    if (j.ok && j.skipped) {
+      msg($('publishMsg'), '内容和上次发布相同，已跳过（没有重复推送）', 'ok');
+      toast('内容未变化，已跳过发布', 'ok');
+    } else if (j.ok) {
+      msg($('publishMsg'), '已发布：' + (j.publishURL || ''), 'ok');
+      toast('官方源已发布', 'ok');
+    } else {
+      msg($('publishMsg'), '发布失败：' + (j.error || ('HTTP ' + r.status)), 'err');
+      toast('发布失败', 'err', 4000);
+    }
+    setBusy(false, j.ok ? '已发布 ✓' : '', !j.ok);
+  } catch (e) {
+    setBusy(false, '', false);
+    msg($('publishMsg'), '发布失败：' + e.message, 'err');
+  } finally {
+    saving = false;
+    $('publishNowBtn').disabled = false;
+  }
+};
+$('publishCopyBtn').onclick = async () => {
+  const t = $('publishUrlInput').value || '';
+  if (!t) { msg($('publishMsg'), '还没有发布源地址（启用并发布成功后生成）', 'err'); return; }
+  try { await navigator.clipboard.writeText(t); toast('已复制发布源地址', 'ok'); }
+  catch { $('publishUrlInput').select(); toast('复制失败，请手动选中复制', 'err'); }
+};
+
+$('mirrorPickBtn').onclick = openMirrorSheet;
+$('proxyInSourceInput').onchange = async () => {
+  state.proxyInSource = $('proxyInSourceInput').checked;
+  const ok = await save(state.proxyInSource ? '正在切换为镜像地址，重建源…' : '正在切换为原始地址，重建源…');
+  if (ok) toast(state.proxyInSource ? '主源里的地址已改为镜像地址' : '主源里的地址已改回 GitHub 原始地址', 'ok');
+};
+
+$('autoProxyInput').onchange = () => {
+  state.autoProxy = $('autoProxyInput').checked;
+  save('正在保存镜像设置…').then((ok) => {
+    if (ok) {
+      toast(state.autoProxy ? '已开启自动选择镜像' : '已关闭自动选择镜像', 'ok');
+      if (state.autoProxy) loadMirrors();
+    }
+  });
+};
+
+function renderName() {
+  const d = state.defaults || {};
+  $('nameInput').value = state.name || d.name || '';
+  $('nameInput').placeholder = d.name || 'My Apps';
+  $('preInput').checked = !!state.prerelease;
+  if ($('sortInput')) $('sortInput').value = state.sort || 'name';
+  const isDefault = (state.name || '') === (d.name || '');
+  msg($('nameMsg'), isDefault
+    ? '当前使用默认值：「' + (d.name || 'My Apps') + '」'
+    : '已自定义：' + (state.name || ''), '');
+  $('iconInput').value = state.icon || '';
+  $('iconPreview').src = state.icon || '/icon.png';
+  msg($('iconMsg'), state.iconUploaded ? '当前使用本地上传的图标' : (state.icon ? '已自定义图标链接' : '当前使用默认图标'), '');
+}
+$('iconSaveBtn').onclick = async () => {
+  const v = $('iconInput').value.trim();
+  if (v && !/^https?:\/\//i.test(v)) { msg($('iconMsg'), '图标地址必须是 http/https 链接', 'err'); return; }
+  state.icon = v;
+  if (await save('正在保存源图标…')) { renderName(); toast('源图标已保存', 'ok'); }
+};
+$('iconResetBtn').onclick = async () => {
+  $('iconInput').value = '';
+  state.icon = '';
+  if (await save('正在恢复默认图标…')) { renderName(); toast('已恢复默认图标', 'ok'); }
+};
+$('iconUploadBtn').onclick = async () => {
+  const f = $('iconFile').files[0];
+  if (!f) { msg($('iconMsg'), '先选择图片文件', 'err'); return; }
+  if (f.size > 2 * 1024 * 1024) { msg($('iconMsg'), '图片需在 2MB 以内', 'err'); return; }
+  const r = await fetch('/icon-upload', { method: 'POST', headers: { 'x-admin-key': localStorage.getItem(storeKey) || '' }, body: f });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) { msg($('iconMsg'), j.error || '上传失败', 'err'); return; }
+  state.iconUploaded = true; state.icon = '';
+  $('iconPreview').src = '/icon.png?t=' + Date.now();
+  renderName(); toast('图标已上传', 'ok');
+};
+$('iconClearUploadBtn').onclick = async () => {
+  const r = await fetch('/icon-upload', { method: 'DELETE', headers: { 'x-admin-key': localStorage.getItem(storeKey) || '' } });
+  if (!r.ok) { msg($('iconMsg'), '清除失败', 'err'); return; }
+  state.iconUploaded = false;
+  $('iconPreview').src = '/icon.png?t=' + Date.now();
+  renderName(); toast('已清除上传图标', 'ok');
+};
+$('iconInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('iconSaveBtn').click(); });
+$('nameSaveBtn').onclick = async () => {
+  const v = $('nameInput').value.trim();
+  if (!v) { msg($('nameMsg'), '源名称不能为空', 'err'); return; }
+  state.name = v;
+  state.prerelease = $('preInput').checked;
+  if (await save('正在保存源设置…')) { msg($('nameMsg'), '已保存', 'ok'); toast('源设置已保存', 'ok'); }
+};
+$('sortInput').onchange = () => {
+  state.sort = $('sortInput').value;
+  save('正在保存排序设置…').then((ok) => { if (ok) toast('排序已保存，源正在重建', 'ok'); });
+};
+$('preInput').onchange = () => {
+  state.prerelease = $('preInput').checked;
+  state.name = $('nameInput').value.trim() || state.name;
+  save('正在保存源设置…').then((ok) => { if (ok) { msg($('nameMsg'), '已保存', 'ok'); toast('源设置已保存', 'ok'); } });
+};
+function renderBackup() {
+  if (!$('backupInput')) return;
+  $('backupInput').checked = !!state.backup;
+  $('backupInput').disabled = !state.backupAvailable;
+  if (!state.backupAvailable) {
+    msg($('backupMsg'), '当前环境没有可写磁盘，备份不可用', 'err');
+  } else {
+    msg($('backupMsg'), state.backup
+      ? '已开启：有更新时后台自动备份，每个 App 保留最新 3 个版本'
+      : '未开启：不会备份 IPA', '');
+  }
+}
+function fmtBytes(n) {
+  if (!n) return '0 B';
+  if (n >= 1048576) return (n / 1048576).toFixed(1) + ' MB';
+  return Math.round(n / 1024) + ' KB';
+}
+
+// 下载一个备份文件：带 X-Admin-Key 头取回（密钥不进地址栏），转 blob 后触发下载
+async function downloadBackup(bundle, file) {
+  try {
+    const key = localStorage.getItem(storeKey) || '';
+    const r = await fetch('/backup-file?bundle=' + encodeURIComponent(bundle) + '&file=' + encodeURIComponent(file), { headers: { 'x-admin-key': key } });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const blob = await r.blob();
+    const a = document.createElement('a');
+    const url = URL.createObjectURL(blob);
+    a.href = url; a.download = file;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
+    toast('开始下载 ' + file, 'ok');
+  } catch (e) {
+    toast('下载失败：' + e.message, 'err', 4000);
+  }
+}
+
+let backupsLoading = false;
+// 记住哪些 App 是展开的（重新渲染后保持展开状态）
+const bkOpen = new Set();
+async function loadBackups() {
+  const box = $('backupList');
+  const btn = $('backupShowBtn');
+  if (!box) return;
+  if (backupsLoading) return;
+  backupsLoading = true;
+  if (btn) btn.disabled = true;
+  try {
+    const j = await api('/backups');
+    const items = j.items || [];
+    let total = 0;
+    items.forEach((it) => { total += it.size || 0; });
+    $('backupSummary').textContent = items.length
+      ? `${items.length} 个 App · ${(total / 1048576).toFixed(1)} MB`
+      : '';
+    const off = $('backupOffHint');
+    if (off) off.classList.toggle('hide', !!state.backup);
+    if (!items.length) {
+      box.innerHTML = '<div class="empty">还没有备份（打开备份开关后，有更新才会开始备份）</div>';
+      return;
+    }
+    box.innerHTML = '';
+    items.forEach((it) => {
+      const row = document.createElement('div');
+      row.className = 'bk-item';
+
+      // ---- 父级：App 行（可点击展开/收起）----
+      const head = document.createElement('div');
+      head.className = 'bk-head';
+      head.innerHTML = '<svg class="caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>';
+      const title = document.createElement('div');
+      title.className = 'bk-title';
+      const nm = document.createElement('span');
+      nm.className = 'nm';
+      nm.textContent = it.name || it.bundleIdentifier;
+      const id = document.createElement('span');
+      id.className = 'bid';
+      id.textContent = it.bundleIdentifier;
+      title.appendChild(nm); title.appendChild(id);
+      head.appendChild(title);
+      const meta = document.createElement('div');
+      meta.className = 'bk-meta';
+      const vs = it.versions || [];
+      meta.textContent = `${vs.length} 个版本 · ${fmtBytes(it.size || 0)}`;
+      head.appendChild(meta);
+      row.appendChild(head);
+
+      // ---- 子级：版本列表（缩进 + 左侧竖线）----
+      const list = document.createElement('div');
+      list.className = 'bk-versions';
+      list.hidden = !bkOpen.has(it.bundleIdentifier);
+      if (!list.hidden) row.classList.add('open');
+      vs.forEach((v, i) => {
+        const line = document.createElement('div');
+        line.className = 'bk-ver';
+        const info = document.createElement('div');
+        info.className = 'bk-ver-info';
+        const nmEl = document.createElement('div');
+        nmEl.className = 'bk-ver-name';
+        const verText = document.createElement('span');
+        verText.textContent = v.version || v.file;
+        nmEl.appendChild(verText);
+        if (v.buildVersion) {
+          const bld = document.createElement('span');
+          bld.className = 'bld';
+          bld.textContent = '· build ' + v.buildVersion;
+          nmEl.appendChild(bld);
+        }
+        const badge = document.createElement('span');
+        badge.className = 'chip';
+        badge.textContent = i === 0 ? '最新' : '历史';
+        nmEl.appendChild(badge);
+        info.appendChild(nmEl);
+        const sub = document.createElement('div');
+        sub.className = 'bk-files';
+        const parts = [v.file];
+        if (v.size) parts.push(fmtBytes(v.size));
+        if (v.savedAt) {
+          const d = new Date(v.savedAt);
+          const pad = (x) => String(x).padStart(2, '0');
+          parts.push(`${d.getMonth() + 1}/${d.getDate()} ${pad(d.getHours())}:${pad(d.getMinutes())}`);
+        }
+        if (v.sha256) parts.push('sha256 ' + String(v.sha256).slice(0, 8));
+        sub.textContent = parts.join(' · ');
+        info.appendChild(sub);
+        line.appendChild(info);
+
+        const ops = document.createElement('div');
+        ops.className = 'bk-ver-ops';
+        const dl = document.createElement('button');
+        dl.className = 'ghost xs';
+        dl.textContent = '下载';
+        dl.onclick = (e) => { e.stopPropagation(); downloadBackup(it.bundleIdentifier, v.file); };
+        const del = document.createElement('button');
+        del.className = 'danger';
+        del.textContent = '删除';
+        del.onclick = async (e) => {
+          e.stopPropagation();
+          const ok = await askConfirm(`删除 ${it.name || it.bundleIdentifier} 的备份 ${v.file}？`, '删除');
+          if (!ok) return;
+          try {
+            const r = await api('/backups/delete-file', { method: 'POST', body: JSON.stringify({ bundle: it.bundleIdentifier, file: v.file }) });
+            if (r.removed) { toast('已删除 ' + v.file, 'ok'); loadBackups(); }
+            else toast('删除失败', 'err');
+          } catch (err) { toast('删除失败：' + err.message, 'err', 4000); }
+        };
+        ops.appendChild(dl); ops.appendChild(del);
+        line.appendChild(ops);
+        list.appendChild(line);
+      });
+      row.appendChild(list);
+
+      head.onclick = () => {
+        const open = row.classList.toggle('open');
+        list.hidden = !open;
+        if (open) bkOpen.add(it.bundleIdentifier); else bkOpen.delete(it.bundleIdentifier);
+      };
+      box.appendChild(row);
+    });
+  } catch (e) {
+    box.innerHTML = '<div class="empty">读取备份列表失败：' + escapeHtml(e.message) + '</div>';
+    toast('读取备份列表失败：' + e.message, 'err', 4000);
+  } finally {
+    backupsLoading = false;
+    if (btn) btn.disabled = false;
+  }
+}
+$('backupShowBtn').onclick = loadBackups;
+
+$('backupInput').onchange = () => {
+  if (!state.backupAvailable) { $('backupInput').checked = false; return; }
+  state.backup = $('backupInput').checked;
+  save('正在保存备份设置…').then((ok) => {
+    if (ok) {
+      msg($('backupMsg'), state.backup ? '已开启备份' : '已关闭备份', 'ok');
+      toast(state.backup ? '已开启 IPA 备份' : '已关闭备份', 'ok');
+    }
+  });
+};
+
+$('nameResetBtn').onclick = async () => {
+  const d = (state.defaults && state.defaults.name) || 'My Apps';
+  $('nameInput').value = d;
+  state.name = d;
+  state.prerelease = (state.defaults && state.defaults.prerelease) || false;
+  if (await save('正在恢复默认…')) { msg($('nameMsg'), '已恢复默认', 'ok'); toast('已恢复默认', 'ok'); }
+};
+$('nameInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('nameSaveBtn').click(); });
+
+function renderToken() {
+  const t = state.token || {};
+  const el = $('tokenMsg');
+  if (!t.set) {
+    msg(el, '未设置 —— 正在使用匿名额度（每小时 60 次）', 'err');
+  } else if (t.source === 'env') {
+    msg(el, '已设置（来自环境变量 GH_TOKEN ' + (t.hint || '') + '）', 'ok');
+  } else {
+    msg(el, '已设置（' + (t.hint || '') + '）', 'ok');
+  }
+}
+async function applyToken(value, note) {
+  if (saving) return;
+  saving = true;
+  setBusy(true, note);
+  try {
+    const j = await api('/config', {
+      method: 'POST',
+      body: JSON.stringify({
+        watch: state.watch, exclude: state.exclude, feeds: state.feeds,
+        proxy: state.proxy, ttl: state.ttl, name: state.name,
+        prerelease: state.prerelease, token: value,
+      }),
+    });
+    state.token = j.token || {};
+    $('tokenInput').value = '';
+    renderToken();
+    setBusy(false, '已保存 ✓');
+    toast(value ? 'Token 已保存' : 'Token 已清除', 'ok');
+  } catch (e) {
+    setBusy(false, '保存失败：' + e.message, true);
+  } finally {
+    saving = false;
+  }
+}
+$('tokenSaveBtn').onclick = () => {
+  const v = $('tokenInput').value.trim();
+  if (!v) { msg($('tokenMsg'), '请先填写 token', 'err'); return; }
+  if (!/^(gh[pousr]_|github_pat_)/.test(v)) {
+    msg($('tokenMsg'), '格式看起来不对，通常以 ghp_ 或 github_pat_ 开头', 'err');
+    return;
+  }
+  applyToken(v, '正在校验并保存…');
+};
+$('tokenClearBtn').onclick = async () => {
+  if (!(await askConfirm('清除已保存的 token？清除后会回到匿名额度（每小时 60 次）。', '清除'))) return;
+  applyToken('', '正在清除…');
+};
+$('tokenInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('tokenSaveBtn').click(); });
+
+function fmtTtl(n) {
+  n = Number(n) || 600;
+  if (n < 60) return n + ' 秒';
+  if (n < 3600) return Math.round(n / 60) + ' 分钟';
+  if (n % 3600 === 0) return (n / 3600) + ' 小时';
+  return n + ' 秒';
+}
+function renderTtl() {
+  const v = state.ttl || (state.defaults && state.defaults.ttl) || 600;
+  const d = state.defaults && state.defaults.ttl;
+  $('ttlInput').value = v;
+  const isDefault = !d || Number(v) === Number(d);
+  msg($('ttlMsg'), '当前：每 ' + fmtTtl(v) + ' 刷新一次' + (isDefault ? '（默认）' : ''), '');
+}
+$('ttlSaveBtn').onclick = async () => {
+  const n = Number($('ttlInput').value);
+  if (!Number.isFinite(n) || n < 30) { msg($('ttlMsg'), '最少 30 秒', 'err'); return; }
+  if (n > 86400) { msg($('ttlMsg'), '最多 86400 秒（1 天）', 'err'); return; }
+  state.ttl = Math.round(n);
+  if (await save('正在保存刷新间隔…')) { msg($('ttlMsg'), '已保存：每 ' + fmtTtl(state.ttl) + ' 刷新一次', 'ok'); toast('刷新间隔已更新', 'ok'); }
+};
+$('ttlResetBtn').onclick = async () => {
+  state.ttl = (state.defaults && state.defaults.ttl) || 600;
+  $('ttlInput').value = state.ttl;
+  if (await save('正在恢复默认…')) { msg($('ttlMsg'), '已恢复默认：每 ' + fmtTtl(state.ttl) + ' 刷新一次', 'ok'); toast('已恢复默认', 'ok'); }
+};
+$('ttlInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('ttlSaveBtn').click(); });
+document.querySelectorAll('[data-ttl]').forEach((b) => {
+  b.onclick = () => { $('ttlInput').value = b.dataset.ttl; $('ttlSaveBtn').click(); };
+});
+
+function normProxy(v) {
+  let p = String(v || '').trim();
+  if (!p) return '';
+  if (!/^https?:\/\//i.test(p)) p = 'https://' + p;
+  if (!p.endsWith('/')) p += '/';
+  return p;
+}
+
+async function applyProxy(value) {
+  const next = normProxy(value);
+  if (next === (state.proxy || '')) { renderProxy(); return; }
+  state.proxy = next;
+  // 换镜像会让所有缓存失效，后端会重建，稍等一会
+  if (await save(next ? '正在切换镜像，重建缓存…' : '正在关闭镜像…')) {
+    msg($('proxyMsg'), next ? '已启用：' + next : '已关闭镜像', 'ok');
+    toast(next ? '镜像已启用' : '已关闭镜像', 'ok');
+  }
+}
+
+$('proxyTestBtn').onclick = async () => {
+  const prefix = normProxy($('proxyInput').value);
+  if (!prefix) { msg($('proxyMsg'), '先填写要测的镜像地址', 'err'); return; }
+  $('proxyTestBtn').disabled = true;
+  msg($('proxyMsg'), '测速中（约 10 秒）…', '');
+  try {
+    const r = await fetch('/proxy-test?url=' + encodeURIComponent(prefix), {
+      headers: { 'x-admin-key': localStorage.getItem(storeKey) || '' },
+    });
+    const j = await r.json();
+    if (j.error) { msg($('proxyMsg'), j.error, 'err'); return; }
+    const d = j.direct || {}, p = j.proxied || {};
+    const text = {
+      faster: '镜像更快，建议启用',
+      slower: '镜像更慢，建议保持直连',
+      similar: '速度差不多',
+      'mirror-failed': '镜像不可用，已自动回退直连',
+      'mirror-only': '直连失败，镜像可用',
+    }[j.verdict] || '';
+    const line = `直连 ${d.ms ?? '-'}ms ｜ 镜像 ${p.ms ?? '-'}ms → ${text}`;
+    msg($('proxyMsg'), line, j.verdict === 'faster' || j.verdict === 'mirror-only' ? 'ok' : 'err');
+  } catch (e) {
+    msg($('proxyMsg'), '测速失败：' + e.message, 'err');
+  } finally {
+    $('proxyTestBtn').disabled = false;
+  }
+};
+
+$('proxySaveBtn').onclick = () => applyProxy($('proxyInput').value);
+$('proxyOffBtn').onclick = () => applyProxy('');
+$('proxyInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('proxySaveBtn').click(); });
+document.querySelectorAll('[data-preset]').forEach((b) => {
+  b.onclick = () => { $('proxyInput').value = b.dataset.preset; applyProxy(b.dataset.preset); };
+});
+
+$('loginBtn').onclick = async () => {
+  const key = $('key').value.trim();
+  if (!key) { msg($('loginMsg'), '请输入密钥', 'err'); return; }
+  localStorage.setItem(storeKey, key);
+  $('loginBtn').disabled = true;
+  try {
+    // 用 load() 统一赋值，别在这里单独写一遍 —— 之前漏了 ttl/name/prerelease/token，
+    // 登录后改配置会把它们提交成初始值（比如把源名称清空）
+    await load(true);
+    showPanel();
+  } catch (e) {
+    localStorage.removeItem(storeKey);
+    msg($('loginMsg'), e.message, 'err');
+  } finally {
+    $('loginBtn').disabled = false;
+  }
+};
+$('key').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('loginBtn').click(); });
+
+$('stale').onclick = () => location.reload();
+
+// ---------- 分段导航（顶栏内固定，只显示当前分段，不滚动） ----------
+const SEGS = ['repos', 'settings', 'backups', 'source'];
+let currentSeg = 'repos';
+function setSeg(name, opts = {}) {
+  if (!SEGS.includes(name)) name = 'repos';
+  currentSeg = name;
+  SEGS.forEach((s) => {
+    const p = $('pane-' + s);
+    if (p) p.hidden = s !== name;
+  });
+  document.querySelectorAll('#mainNav button').forEach((b) => {
+    b.classList.toggle('on', b.dataset.seg === name);
+  });
+  if (!opts.keepScroll) window.scrollTo({ top: 0, behavior: opts.smooth ? 'smooth' : 'auto' });
+  try { history.replaceState(null, '', name === 'repos' ? location.pathname : '#' + name); } catch {}
+  if (name === 'backups') loadBackups();
+}
+document.querySelectorAll('#mainNav button').forEach((b) => {
+  b.onclick = () => setSeg(b.dataset.seg, { smooth: true });
+});
+window.addEventListener('hashchange', () => { setSeg(location.hash.slice(1) || 'repos'); });
+
+// ---------- 底部弹窗（sheet）：添加仓库 / 添加外部源 / 批量导入 ----------
+let sheetPane = null;
+function openSheet(title, pane) {
+  const body = $('sheetBody');
+  body.innerHTML = '';
+  sheetPane = pane;
+  pane.classList.remove('hide');
+  body.appendChild(pane);
+  $('sheetTitle').textContent = title;
+  $('sheetMask').classList.add('show');
+  const first = pane.querySelector('input,textarea');
+  if (first) setTimeout(() => first.focus(), 60);
+}
+function closeSheet() {
+  $('sheetMask').classList.remove('show');
+  if (sheetPane) {
+    const hold = $('sheetHold');
+    if (hold) hold.appendChild(sheetPane);
+    sheetPane = null;
+  }
+  $('sheetBody').innerHTML = '';
+}
+$('sheetMask').addEventListener('click', (e) => { if (e.target === $('sheetMask')) closeSheet(); });
+$('sheetClose').onclick = closeSheet;
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSheet(); });
+
+$('addRepoBtn').onclick = () => { msg($('addMsg'), '', ''); openSheet('添加仓库', $('addRepoPane')); };
+$('addFeedBtn').onclick = () => { msg($('feedMsg'), '', ''); openSheet('添加外部源', $('addFeedPane')); };
+$('openImportBtn').onclick = () => openSheet('批量导入', $('importPane'));
+$('openExportBtn').onclick = () => {
+  openSheet('导出配置', $('importPane'));
+  $('exportBtn').click();
+};
+$('gotoBackupSetting').onclick = () => setSeg('settings');
+$('copySrcBtn').onclick = async () => {
+  const t = $('srcUrl').textContent || '';
+  try { await navigator.clipboard.writeText(t); toast('已复制源地址', 'ok'); }
+  catch { toast('复制失败，请手动选中复制', 'err'); }
+};
+
+$('addBtn').onclick = async () => {
+  const slug = parseRepo($('addInput').value);
+  if (!slug) { msg($('addMsg'), '地址格式不正确，示例：owner/repo 或 https://github.com/owner/repo', 'err'); return; }
+  if (state.watch.includes(slug)) { msg($('addMsg'), slug + ' 已经在列表里了', 'err'); return; }
+  state.watch.push(slug);
+  if (await save('正在添加…')) {
+    $('addMsg').textContent = '';
+    $('addInput').value = '';
+    closeSheet();
+    setSeg('repos', { keepScroll: true });
+    toast('已添加 ' + slug, 'ok');
+  }
+};
+$('addInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('addBtn').click(); });
+
+$('reloadBtn').onclick = load;
+
+// 立即刷新源：绕过缓存重新构建（/refresh）
+let refreshing = false;
+$('refreshSrcBtn').onclick = async () => {
+  if (refreshing) return;
+  refreshing = true;
+  const btn = $('refreshSrcBtn');
+  const oldText = btn.textContent;
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spin"></span>刷新中';
+  try {
+    const r = await fetch('/refresh?t=' + Date.now(), { cache: 'no-store' });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const j = await r.json();
+    const n = (j.apps || []).length;
+    toast(`源已刷新（${n} 个 App）`, 'ok');
+    renderSummary();
+  } catch (e) {
+    toast('刷新失败：' + e.message, 'err', 4000);
+  } finally {
+    btn.textContent = oldText;
+    btn.disabled = false;
+    refreshing = false;
+  }
+};
+$('logoutBtn').onclick = logout;
+
+function showPanel() {
+  $('login').classList.add('hide');
+  $('panel').classList.remove('hide');
+  $('logoutBtn').classList.remove('hide');
+  $('mainNav').classList.remove('hide');
+  $('srcUrl').textContent = location.origin + '/';
+  setSeg(location.hash.slice(1) || currentSeg || 'repos', { keepScroll: true });
+  render();
+  renderFeeds();
+  renderProxy();
+  renderTtl();
+  renderName();
+  renderBackup();
+  renderToken();
+  renderPublish();
+  renderSummary();
+}
+
+// 顶部的状态概览：仓库数 / 外部源数 / 名称 / 缓存时间 / 镜像 / Token
+function renderSummary() {
+  const el = $('summary');
+  if (!el) return;
+  const repos = (state.watch || []).length;
+  const feeds = (state.feeds || []).length;
+  const total = repos + feeds;
+  const t = state.token || {};
+  const warns = [];
+  if (!t.set) warns.push('未填 GitHub Token');
+  if (feeds && !repos) warns.push('只有外部源');
+
+  const bits = [`${total} 个 App`, `${repos} 仓库${feeds ? ` + ${feeds} 外部源` : ''}`];
+  const c = state.cache || {};
+  if (c.state === 'fresh') bits.push(`缓存新鲜${c.ageSeconds != null ? ' · ' + fmtAge(c.ageSeconds) + '前构建' : ''}`);
+  else if (c.state === 'expired') bits.push('缓存已过期，重建中…');
+  else if (c.state === 'missing') bits.push('还没有缓存');
+  bits.push(state.proxy ? '镜像 ' + state.proxy.replace(/^https?:\/\//, '').replace(/\/$/, '') + (state.proxyInSource ? '（主源也用）' : '') : '直连');
+  if (state.serverVersion) bits.push(`服务端 v${state.serverVersion}${state.buildTime ? ' · ' + new Date(state.buildTime).toLocaleDateString('zh-CN') + ' 构建' : ''}`);
+
+  const cls = warns.length ? 'warn' : 'ok';
+  el.className = 'dash ' + cls;
+  el.innerHTML =
+    `<div class="dash-main">
+       <img class="dash-icon" src="/icon.png" alt="">
+       <div class="dash-text">
+         <div class="dash-title">${escapeHtml(state.name || 'Alxa 源')} <span class="dot" title="服务状态"></span></div>
+         <div class="dash-sub">${location.host} · GitHub Release → AltStore / SideStore 源</div>
+       </div>
+       <button class="dash-copy" onclick="navigator.clipboard.writeText(location.origin+'/').then(()=>toast('源地址已复制','ok'))">复制源地址</button>
+     </div>
+     <div class="dash-row">${bits.map(escapeHtml).join('　·　')}` +
+    (warns.length ? `<span class="dash-warn">！${warns.join('；')}</span>` : '') +
+    `</div>`;
+
+  // 分组标题上的计数
+  const cr = $('cntRepos');
+  if (cr) cr.textContent = `${repos} 个${feeds ? ` + ${feeds} 个外部源` : ''}`;
+}
+
+// 把秒数转成「N 分钟前」这种
+function fmtAge(sec) {
+  if (sec < 60) return sec + ' 秒';
+  if (sec < 3600) return Math.round(sec / 60) + ' 分钟';
+  if (sec < 86400) return Math.round(sec / 3600) + ' 小时';
+  return Math.round(sec / 86400) + ' 天';
+}
+
+function escapeHtml(x) {
+  return String(x == null ? '' : x).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+function logout() {
+  localStorage.removeItem(storeKey);
+  $('panel').classList.add('hide');
+  $('logoutBtn').classList.add('hide');
+  $('mainNav').classList.add('hide');
+  closeSheet();
+  $('login').classList.remove('hide');
+  $('key').value = '';
+}
+
+// 已存过密钥就直接进面板
+if (localStorage.getItem(storeKey)) load().then(showPanel).catch(logout);
+</script>

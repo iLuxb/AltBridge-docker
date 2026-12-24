@@ -1,0 +1,79 @@
+name: Build and Push Docker Image
+
+# 服务端镜像发布到 Docker Hub：iluxb/alxa-server
+# 只手动触发（省 Actions 额度）：Actions 页选本工作流 → Run workflow
+# 需要仓库 Secrets：DOCKERHUB_USERNAME / DOCKERHUB_TOKEN（Docker Hub Access Token，Read, Write, Delete，同步描述需要）
+# 版本号读 server/package.json，同时打 :<version> 和 :latest 两个标签
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 读取服务端版本
+        id: version
+        run: echo "version=$(node -p "require('./server/package.json').version")" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: 登录 Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      # 先构建到本地冒烟测试，通过了再推送，避免坏镜像覆盖 latest
+      - name: 构建镜像（本地验证）
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: docker/Dockerfile
+          platforms: linux/amd64
+          load: true
+          tags: iluxb/alxa-server:${{ steps.version.outputs.version }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: 冒烟测试
+        run: |
+          docker run -d --name smoke -e ADMIN_KEY=smoke -e DATA_DIR=/data "iluxb/alxa-server:${{ steps.version.outputs.version }}"
+          ok=0
+          for i in $(seq 1 30); do
+            if docker exec smoke node -e "fetch('http://127.0.0.1:8080/admin').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"; then
+              ok=1; break
+            fi
+            sleep 1
+          done
+          docker logs smoke | head -20
+          docker rm -f smoke
+          [ "$ok" = "1" ] || { echo "健康检查超时" >&2; exit 1; }
+          echo "健康检查通过"
+
+      - name: 推送到 Docker Hub
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: docker/Dockerfile
+          platforms: linux/amd64
+          push: true
+          tags: |
+            iluxb/alxa-server:${{ steps.version.outputs.version }}
+            iluxb/alxa-server:latest
+          cache-from: type=gha
+
+      - name: 同步 Docker Hub 描述
+        uses: peter-evans/dockerhub-description@v4
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+          repository: iluxb/alxa-server
+          short-description: "常开自动管理你的应用订阅源 · Alxa-docker 服务端"
+          readme-filepath: ./docker/DOCKERHUB.md
+
